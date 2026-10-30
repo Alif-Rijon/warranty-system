@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register Warranty</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/status.css">
+    <link rel="stylesheet" href="../css/officer.css">
+
+    <script src="../js/officer.js" defer></script>
+</head>
+
+<body>
+
+<div class="officer-sidebar">
+    <h3>Warranty System</h3>
+    <p>Sales Officer</p>
+
+    <a href="officer_dashboard.html">Dashboard</a>
+    <a href="officer_customers.html">Customers</a>
+    <a href="officer_register_warranty.html" class="active">Register Warranty</a>
+    <a href="officer_warranty_search.html">Warranty Search</a>
+    <a href="officer_expiry_report.html">Expiry Report</a>
+</div>
+
+<div class="officer-main">
+
+    <div class="officer-header">
+        <h2>Register New Warranty</h2>
+        <span>Officer</span>
+    </div>
+
+    <div class="officer-box">
+
+        <form id="warrantyForm">
+
+            <h3>Customer Information</h3>
+
+            <div class="officer-form">
+
+                <div>
+                    <label>Customer Name</label>
+                    <input type="text" class="officer-input"
+                    placeholder="Enter customer name" required>
+                </div>
+
+                <div>
+                    <label>Phone Number</label>
+                    <input type="tel" class="officer-input"
+                    placeholder="Enter phone number" required>
+                </div>
+
+            </div>
+
+            <h3>Product Information</h3>
+
+            <div class="officer-form">
+
+                <div>
+                    <label>Product Name</label>
+                    <select class="officer-select" required>
+                        <option value="">Select Product</option>
+                        <option>Laptop</option>
+                        <option>Mobile</option>
+                        <option>Television</option>
+                        <option>PC</option>
+                        <option>Washing Machine</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Serial Number</label>
+                    <input type="text" class="officer-input"
+                    placeholder="Enter serial number" required>
+                </div>
+
+                <div>
+                    <label>Purchase Date</label>
+                    <input type="date" id="purchaseDate"
+                    class="officer-input" required>
+                </div>
+
+                <div>
+                    <label>Warranty Period</label>
+                    <select id="warrantyPeriod"
+                    class="officer-select" required>
+                        <option value="">Select Period</option>
+                        <option value="6">6 Months</option>
+                        <option value="12">12 Months</option>
+                        <option value="24">24 Months</option>
+                        <option value="36">36 Months</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <h3>Warranty Expiry Date</h3>
+
+            <input type="text" id="expiryDate"
+            class="officer-input"
+            placeholder="Expiry date will appear here"
+            readonly>
+
+            <button type="submit" class="officer-btn">
+                Register Warranty
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

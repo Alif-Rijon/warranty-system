@@ -1,0 +1,191 @@
+
+/* Officer Module Design */
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
+
+.officer-sidebar {
+    width: 220px;
+    height: 100vh;
+    background: #20364d;
+    color: white;
+    position: fixed;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.officer-sidebar h3 {
+    margin-bottom: 30px;
+}
+
+.officer-sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+}
+
+.officer-sidebar a:hover,
+.officer-sidebar a.active {
+    background: #1976d2;
+}
+
+.officer-main {
+    margin-left: 220px;
+    padding: 25px;
+}
+
+.officer-header {
+    background: white;
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.officer-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.officer-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #1976d2;
+}
+
+.officer-card h2 {
+    color: #1976d2;
+}
+
+.officer-box {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.officer-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.officer-table th,
+.officer-table td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.officer-table th {
+    background: #edf3fa;
+}
+
+.officer-btn {
+    background: #1976d2;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.officer-btn:hover {
+    background: #125ca8;
+}
+
+.officer-input,
+.officer-select {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.officer-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.officer-form label {
+    font-weight: bold;
+}
+
+.officer-status {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+}
+
+.officer-active {
+    background: #d6f5e3;
+    color: #16834b;
+}
+
+.officer-expiring {
+    background: #fff0c2;
+    color: #9b6900;
+}
+
+.officer-expired {
+    background: #ffdada;
+    color: #c62828;
+}
+
+.officer-link {
+    color: #1976d2;
+    text-decoration: none;
+}
+
+@media (max-width: 800px) {
+    .officer-sidebar {
+        width: 160px;
+    }
+
+    .officer-main {
+        margin-left: 160px;
+        padding: 12px;
+    }
+
+    .officer-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .officer-form {
+        grid-template-columns: 1fr;
+    }
+
+    .officer-table {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 500px) {
+    .officer-sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+
+    .officer-main {
+        margin-left: 0;
+    }
+
+    .officer-cards {
+        grid-template-columns: 1fr;
+    }
+}

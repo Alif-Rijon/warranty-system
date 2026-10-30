@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Officer Dashboard</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/status.css">
+    <link rel="stylesheet" href="../css/officer.css">
+
+    <script src="../js/officer.js" defer></script>
+</head>
+
+<body>
+
+<div class="officer-sidebar">
+    <h3>Warranty System</h3>
+    <p>Sales Officer</p>
+
+    <a href="officer_dashboard.html" class="active">Dashboard</a>
+    <a href="officer_customers.html">Customers</a>
+    <a href="officer_register_warranty.html">Register Warranty</a>
+    <a href="officer_warranty_search.html">Warranty Search</a>
+    <a href="officer_expiry_report.html">Expiry Report</a>
+</div>
+
+<div class="officer-main">
+
+    <div class="officer-header">
+        <h2>Welcome, Officer!</h2>
+        <span>Officer</span>
+    </div>
+
+    <h2>Dashboard Overview</h2>
+
+    <div class="officer-cards">
+
+        <div class="officer-card">
+            <h3>Total Customers</h3>
+            <h2>120</h2>
+        </div>
+
+        <div class="officer-card">
+            <h3>Active Warranty</h3>
+            <h2>85</h2>
+        </div>
+
+        <div class="officer-card">
+            <h3>Expiring Soon</h3>
+            <h2>15</h2>
+        </div>
+
+        <div class="officer-card">
+            <h3>Expired Warranty</h3>
+            <h2>20</h2>
+        </div>
+
+    </div>
+
+    <div class="officer-box">
+
+        <h2>Recent Warranty Registrations</h2>
+
+        <table class="officer-table">
+
+            <tr>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Serial Number</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+
+            <tr>
+                <td>Humaira Hossain</td>
+                <td>Laptop</td>
+                <td>LAP001</td>
+                <td>2026-10-10</td>
+                <td><span class="officer-status officer-active">Active</span></td>
+            </tr>
+
+            <tr>
+                <td>Hamim Hossain</td>
+                <td>Mobile</td>
+                <td>MOB002</td>
+                <td>2026-10-12</td>
+                <td><span class="officer-status officer-expiring">Expiring Soon</span></td>
+            </tr>
+
+            <tr>
+                <td>Rifat Hosen</td>
+                <td>Television</td>
+                <td>TV003</td>
+                <td>2026-10-15</td>
+                <td><span class="officer-status officer-active">Active</span></td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

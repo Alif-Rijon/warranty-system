@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Warranty Expiry Report</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/status.css">
+    <link rel="stylesheet" href="../css/officer.css">
+
+    <script src="../js/officer.js" defer></script>
+</head>
+
+<body>
+
+<div class="officer-sidebar">
+    <h3>Warranty System</h3>
+    <p>Sales Officer</p>
+
+    <a href="officer_dashboard.html">Dashboard</a>
+    <a href="officer_customers.html">Customers</a>
+    <a href="officer_register_warranty.html">Register Warranty</a>
+    <a href="officer_warranty_search.html">Warranty Search</a>
+    <a href="officer_expiry_report.html" class="active">Expiry Report</a>
+</div>
+
+<div class="officer-main">
+
+    <div class="officer-header">
+        <h2>Warranty Expiry Report</h2>
+        <span>Officer</span>
+    </div>
+
+    <div class="officer-box">
+
+        <h3>Warranty Report</h3>
+
+        <select id="statusFilter" class="officer-select"
+        onchange="filterWarranty()">
+
+            <option value="all">All Warranties</option>
+            <option value="active">Active</option>
+            <option value="expiring">Expiring Soon</option>
+            <option value="expired">Expired</option>
+
+        </select>
+
+        <table class="officer-table" id="expiryTable">
+
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+            </tr>
+
+            <tr data-status="active">
+                <td>01</td>
+                <td>Humaira Hossain</td>
+                <td>Laptop</td>
+                <td>2027-10-10</td>
+                <td><span class="officer-status officer-active">Active</span></td>
+            </tr>
+
+            <tr data-status="expiring">
+                <td>02</td>
+                <td>Hamim Hossain</td>
+                <td>Mobile</td>
+                <td>2026-11-10</td>
+                <td><span class="officer-status officer-expiring">Expiring Soon</span></td>
+            </tr>
+
+            <tr data-status="expired">
+                <td>03</td>
+                <td>Rifat Hosen</td>
+                <td>Television</td>
+                <td>2025-08-10</td>
+                <td><span class="officer-status officer-expired">Expired</span></td>
+            </tr>
+
+            <tr data-status="active">
+                <td>04</td>
+                <td>Rashida Begum</td>
+                <td>PC</td>
+                <td>2027-05-10</td>
+                <td><span class="officer-status officer-active">Active</span></td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
