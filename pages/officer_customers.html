@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Officer Customers</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/status.css">
+    <link rel="stylesheet" href="../css/officer.css">
+
+    <script src="../js/officer.js" defer></script>
+</head>
+
+<body>
+
+<div class="officer-sidebar">
+    <h3>Warranty System</h3>
+    <p>Sales Officer</p>
+
+    <a href="officer_dashboard.html">Dashboard</a>
+    <a href="officer_customers.html" class="active">Customers</a>
+    <a href="officer_register_warranty.html">Register Warranty</a>
+    <a href="officer_warranty_search.html">Warranty Search</a>
+    <a href="officer_expiry_report.html">Expiry Report</a>
+</div>
+
+<div class="officer-main">
+
+    <div class="officer-header">
+        <h2>Customer Management</h2>
+        <span>Officer</span>
+    </div>
+
+    <div class="officer-box">
+
+        <h2>Customer List</h2>
+
+        <input type="text"
+        id="customerSearch"
+        class="officer-input"
+        placeholder="Search customer name or phone">
+
+        <button class="officer-btn"
+        onclick="searchCustomers()">Search</button>
+
+        <br><br>
+
+        <table class="officer-table" id="customerTable">
+
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Action</th>
+            </tr>
+
+            <tr>
+                <td>01</td>
+                <td>Humaira Hossain</td>
+                <td>01711111111</td>
+                <td>humaira@gmail.com</td>
+                <td>Dhaka</td>
+                <td><button class="officer-btn" onclick="alert('Humaira Hossain')">View</button></td>
+            </tr>
+
+            <tr>
+                <td>02</td>
+                <td>Hamim Hossain</td>
+                <td>01722222222</td>
+                <td>hamim@gmail.com</td>
+                <td>Jamalpur</td>
+                <td><button class="officer-btn" onclick="alert('Hamim Hossain')">View</button></td>
+            </tr>
+
+            <tr>
+                <td>03</td>
+                <td>Rifat Hosen</td>
+                <td>01733333333</td>
+                <td>rifat@gmail.com</td>
+                <td>Rajshahi</td>
+                <td><button class="officer-btn" onclick="alert('Rifat Hosen')">View</button></td>
+            </tr>
+
+            <tr>
+                <td>04</td>
+                <td>Rashida Begum</td>
+                <td>01744444444</td>
+                <td>rishida@gmail.com</td>
+                <td>Nandina</td>
+                <td><button class="officer-btn" onclick="alert('Rashida Begum')">View</button></td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
