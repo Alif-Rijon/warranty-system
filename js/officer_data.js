@@ -1,4 +1,4 @@
-const RECENT_LIMIT = 3;   // how many rows "Recent Warranty Registrations" shows
+const RECENT_LIMIT = 3;   
 
 const TODAY = new Date();
 TODAY.setHours(0, 0, 0, 0);

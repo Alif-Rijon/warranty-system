@@ -344,15 +344,14 @@ function filterUsers() {
 }
 
 
-/* =======================================================
-   4. Product Catalogue (admin_products.html)
-   ======================================================= */
+//Product Catalogue 
+
 const productForm = document.getElementById("productForm");
-let editingProductRow = null;   // null = add a new product, a row = edit that row
+let editingProductRow = null; 
 
 if (productForm !== null) {
   productForm.addEventListener("submit", function (event) {
-    event.preventDefault();   // stops page reload on submit
+    event.preventDefault();   
     clearErrors();
     document.getElementById("productMsg").hidden = true;
 
@@ -365,7 +364,7 @@ if (productForm !== null) {
 
     let valid = true;
 
-    // Product name validation (< and > are blocked so no HTML can be typed)
+    // Product name validation
     if (name.value.trim() === "") {
       showError(name, "Product name is required.");
       valid = false;
@@ -379,7 +378,7 @@ if (productForm !== null) {
       showSuccess(name);
     }
 
-    // Brand validation (letters, digits and spaces)
+    // Brand validation 
     if (brand.value.trim() === "") {
       showError(brand, "Brand is required.");
       valid = false;
@@ -390,7 +389,7 @@ if (productForm !== null) {
       showSuccess(brand);
     }
 
-    // Model validation (letters, digits and "-", must be unique)
+    // Model validation 
     if (model.value.trim() === "") {
       showError(model, "Model is required.");
       valid = false;
@@ -412,7 +411,7 @@ if (productForm !== null) {
       showSuccess(category);
     }
 
-    // Price validation (number greater than 0)
+    // Price validation
     let priceValue = Number(price.value);
     if (price.value.trim() === "") {
       showError(price, "Price is required.");
@@ -453,8 +452,8 @@ if (productForm !== null) {
       row.cells[2].textContent = brand.value.trim();
       row.cells[3].textContent = model.value.trim();
       row.cells[4].textContent = category.value;
-      row.cells[5].textContent = "৳ " + priceValue.toLocaleString("en-US");   // 89500 -> ৳ 89,500
-      row.cells[5].setAttribute("data-value", priceValue);                      // plain number for Edit
+      row.cells[5].textContent = "৳ " + priceValue.toLocaleString("en-US");  
+      row.cells[5].setAttribute("data-value", priceValue);      
       row.cells[6].textContent = monthsValue + " months";
       row.cells[6].setAttribute("data-value", monthsValue);
 
@@ -488,7 +487,7 @@ if (productForm !== null) {
   toolbar.querySelector('select[data-col="4"]').addEventListener("change", filterProducts);
 }
 
-// New row with an ID, 6 empty cells and the Edit/Delete buttons
+// New row 
 function addEmptyProductRow() {
   let tbody = document.querySelector("#productsTable tbody");
   let row = tbody.insertRow();
@@ -506,7 +505,7 @@ function addEmptyProductRow() {
   return row;
 }
 
-// Next ID: P-006 -> P-007
+// Next ID
 function nextProductId() {
   let max = 0;
   getRows("productsTable").forEach(function (row) {
@@ -518,7 +517,7 @@ function nextProductId() {
   return "P-" + String(max + 1).padStart(3, "0");
 }
 
-// true if another row already has this model
+//model Exist
 function modelExists(model) {
   let found = false;
   getRows("productsTable").forEach(function (row) {
@@ -547,7 +546,7 @@ function editProduct(button) {
   productForm.scrollIntoView();
 }
 
-// Delete button (asks first)
+// Delete button 
 function deleteProduct(button) {
   let row = button.parentElement.parentElement;
   let name = row.cells[1].textContent;
@@ -562,7 +561,7 @@ function deleteProduct(button) {
   }
 }
 
-// Cancel button (and after saving)
+// Cancel button 
 function resetProductForm() {
   productForm.reset();
   clearErrors();
@@ -602,13 +601,12 @@ function filterProducts() {
 }
 
 
-/* =======================================================
-   5. Claims Queue (admin_claims_queue.html)
-   ======================================================= */
+//Claims Queue
+
 const claimsTable = document.getElementById("claimsTable");
 
 if (claimsTable !== null) {
-  updateClaimCounts();   // fill the 3 count cards when the page opens
+  updateClaimCounts();   
 
   // Assign buttons inside the table
   document.querySelector("#claimsTable tbody").addEventListener("click", function (event) {
@@ -704,12 +702,8 @@ function filterClaims() {
   showEmptyRow("claimsTable", shown);
 }
 
+//Reports 
 
-/* =======================================================
-   6. Reports (admin_reports.html)
-   Each row: <tr data-purchase="2024-12-05" data-months="24">
-   JavaScript works out expiry date, days left and status.
-   ======================================================= */
 const expiryTable = document.getElementById("expiryTable");
 
 if (expiryTable !== null) {
@@ -755,10 +749,10 @@ if (expiryTable !== null) {
 }
 
 // Business rule: expiry date = purchase date + warranty months.
-// 31 Jan + 1 month: there is no 31 Feb, so the last day of February is used.
+
 function addMonths(date, months) {
-  let result = new Date(date.getFullYear(), date.getMonth() + months, 1);                // 1st day of the new month
-  let lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();     // last day of that month
+  let result = new Date(date.getFullYear(), date.getMonth() + months, 1);                
+  let lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();     
 
   if (date.getDate() > lastDay) {
     result.setDate(lastDay);
@@ -782,7 +776,7 @@ function daysLeft(expiry) {
   return Math.round((expiry - today) / (1000 * 60 * 60 * 24));
 }
 
-// Business rule: Active (more than 30 days left), Expiring Soon (0 to 30), Expired (below 0)
+// Business rule: 
 function statusBadge(days) {
   if (days < 0) {
     return '<span class="badge badge-expired">Expired</span>';

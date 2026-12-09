@@ -67,5 +67,5 @@
 
 @media print {
   .header, .sidebar, .footer, .page-title, .no-print { display: none !important; }
-  body { background: #fff; }
+  body { background: #ffffff; }
 }
