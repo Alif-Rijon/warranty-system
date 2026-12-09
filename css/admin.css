@@ -1,7 +1,3 @@
-/* admin.css - Member 1 only
-   Styles for: all admin_ pages (login.html uses login.css, index.html uses index.css).
-   Loaded AFTER style.css, layout.css and status.css, so it can override them. */
- 
 /* ---------- Header extras ---------- */
 .admin-brand-accent { color: #5bc0f8; }
  
