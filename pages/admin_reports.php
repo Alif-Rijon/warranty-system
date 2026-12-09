@@ -21,15 +21,15 @@
 
     <aside class="sidebar">
       <div class="menu-title">Administrator</div>
-      <a href="admin_dashboard.html">Dashboard</a>
-      <a href="admin_users.html">User &amp; Role Management</a>
-      <a href="admin_products.html">Product Catalogue</a>
-      <a href="admin_claims_queue.html">Claims Queue</a>
-      <a href="admin_reports.html" class="active">Reports</a>
+      <a href="admin_dashboard.php">Dashboard</a>
+      <a href="admin_users.php">User &amp; Role Management</a>
+      <a href="admin_products.php">Product Catalogue</a>
+      <a href="admin_claims_queue.php">Claims Queue</a>
+      <a href="admin_reports.php" class="active">Reports</a>
       <div class="menu-title">Account</div>
       <a href="profile.html">Profile</a>
       <a href="change_password.html">Change Password</a>
-      <a href="login.html">Logout</a>
+      <a href="login.php">Logout</a>
     </aside>
 
     <main class="main">
