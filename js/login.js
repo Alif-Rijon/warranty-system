@@ -1,7 +1,7 @@
 const form = document.getElementById("loginForm");
 const demoPassword = "123456";
 
-// index.html opens "login.html?role=admin" -> put the demo email in the box
+// index.html opens "login.php?role=admin" -> put the demo email in the box
 let params = new URLSearchParams(window.location.search);
 let roleFromLink = params.get("role");
 if (roleFromLink !== null) {
@@ -56,7 +56,7 @@ form.addEventListener("submit", function (event) {
 // Which dashboard belongs to each demo email ("" = no such account)
 function getDashboard(email) {
   if (email === "admin@warrantydesk.com") {
-    return "admin_dashboard.html";
+    return "admin_dashboard.php";
   } else if (email === "officer@warrantydesk.com") {
     return "officer_dashboard.html";
   } else if (email === "technician@warrantydesk.com") {
