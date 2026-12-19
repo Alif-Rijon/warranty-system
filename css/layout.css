@@ -1,9 +1,11 @@
+/* layout.css - SHARED file (whole group): header, sidebar, footer, grid */
 body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
+/* Header */
 .header {
   display: flex;
   justify-content: space-between;
@@ -16,6 +18,7 @@ body {
 .header .brand { font-size: 18px; font-weight: bold; }
 .header .user { font-size: 14px; }
 
+/* Sidebar + main area */
 .wrapper { display: flex; flex: 1; }
 
 .sidebar {
@@ -58,6 +61,7 @@ body {
 }
 .page-title h1 { margin: 0; }
 
+/* Footer */
 .footer {
   padding: 14px;
   background: #fff;
@@ -67,9 +71,11 @@ body {
   text-align: center;
 }
 
+/* Grid + table wrapper */
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
 .table-wrap { overflow-x: auto; }
 
+/* Small screens */
 @media (max-width: 800px) {
   .wrapper { flex-direction: column; }
   .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }

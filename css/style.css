@@ -1,3 +1,4 @@
+/* style.css - SHARED file (whole group): colours, buttons, forms, tables */
 :root {
   --blue: #1e3c72;
   --blue-light: #2a5298;
@@ -22,6 +23,7 @@ h1 { font-size: 24px; }
 h2 { font-size: 18px; }
 a { color: var(--blue-light); }
 
+/* Card */
 .box {
   padding: 20px;
   background: #fff;
@@ -30,6 +32,7 @@ a { color: var(--blue-light); }
 }
 .box + .box { margin-top: 20px; }
 
+/* Buttons */
 .btn {
   display: inline-block;
   padding: 8px 16px;
@@ -46,6 +49,7 @@ a { color: var(--blue-light); }
 .btn-gray:hover { background: #6b7280; }
 .btn-small { padding: 5px 10px; font-size: 13px; }
 
+/* Forms */
 .form-row { margin-bottom: 14px; }
 .form-row label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold; }
 .form-row input,
@@ -60,6 +64,7 @@ a { color: var(--blue-light); }
 .form-row input[readonly] { background: #eef1f6; }
 .form-note { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
+/* Tables */
 table { width: 100%; border-collapse: collapse; }
 th {
   padding: 10px;
