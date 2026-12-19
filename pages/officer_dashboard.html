@@ -1,105 +1,99 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Officer Dashboard</title>
-
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/layout.css">
-    <link rel="stylesheet" href="../css/status.css">
-    <link rel="stylesheet" href="../css/officer.css">
-
-    <script src="../js/officer.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Officer Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/status.css">
+  <link rel="stylesheet" href="../css/officer.css">
+  <script src="../js/common.js" defer></script>
+  <script src="../js/officer_data.js" defer></script>
+  <script src="../js/officer.js" defer></script>
 </head>
-
 <body>
 
-<div class="officer-sidebar">
-    <h3>Warranty System</h3>
-    <p>Sales Officer</p>
+  <div class="header">
+    <div class="brand">Warranty System</div>
+    <div class="user">Sales Officer</div>
+  </div>
 
-    <a href="officer_dashboard.html" class="active">Dashboard</a>
-    <a href="officer_customers.html">Customers</a>
-    <a href="officer_register_warranty.html">Register Warranty</a>
-    <a href="officer_warranty_search.html">Warranty Search</a>
-    <a href="officer_expiry_report.html">Expiry Report</a>
-</div>
+  <div class="wrapper">
 
-<div class="officer-main">
-
-    <div class="officer-header">
-        <h2>Welcome, Officer!</h2>
-        <span>Officer</span>
+    <div class="sidebar">
+      <div class="menu-title">Officer menu</div>
+      <a href="officer_dashboard.html" class="active">Dashboard</a>
+      <a href="officer_customers.html">Customers</a>
+      <a href="officer_register_warranty.html">Register Warranty</a>
+      <a href="officer_certificate.html">Warranty Certificate</a>
+      <a href="officer_sales_report.html">Sales Report</a>
     </div>
 
-    <h2>Dashboard Overview</h2>
+    <div class="main">
 
-    <div class="officer-cards">
+      <div class="page-title">
+        <h1>Welcome, Officer!</h1>
+      </div>
 
-        <div class="officer-card">
-            <h3>Total Customers</h3>
-            <h2>120</h2>
+      <p class="officer-note officer-hide" id="savedNote">Warranty saved. It is now in Recent Warranty Registrations.</p>
+
+      <h2>Dashboard Overview</h2>
+      <div class="grid-4">
+        <div class="officer-stat" onclick="showList('all')">
+          <strong id="countAll">120</strong>
+          <span>Total Customers</span>
         </div>
-
-        <div class="officer-card">
-            <h3>Active Warranty</h3>
-            <h2>85</h2>
+        <div class="officer-stat officer-stat-green" onclick="showList('active')">
+          <strong id="countActive">85</strong>
+          <span>Active Warranty</span>
         </div>
-
-        <div class="officer-card">
-            <h3>Expiring Soon</h3>
-            <h2>15</h2>
+        <div class="officer-stat officer-stat-yellow" onclick="showList('expiring')">
+          <strong id="countExpiring">15</strong>
+          <span>Expiring Soon</span>
         </div>
-
-        <div class="officer-card">
-            <h3>Expired Warranty</h3>
-            <h2>20</h2>
+        <div class="officer-stat officer-stat-red" onclick="showList('expired')">
+          <strong id="countExpired">20</strong>
+          <span>Expired Warranty</span>
         </div>
+      </div>
 
-    </div>
+      <!-- Details list (opens when a card is clicked) -->
+      <div class="box officer-hide" id="listBox">
+        <div class="officer-head">
+          <h2 id="listTitle">Details</h2>
+          <button type="button" class="btn btn-gray btn-small" onclick="closeList()">Close</button>
+        </div>
+        <div class="table-wrap officer-scroll">
+          <table>
+            <thead id="listHead"></thead>
+            <tbody id="listBody"></tbody>
+          </table>
+        </div>
+      </div>
 
-    <div class="officer-box">
-
+      <div class="box">
         <h2>Recent Warranty Registrations</h2>
-
-        <table class="officer-table">
-
-            <tr>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
                 <th>Customer</th>
                 <th>Product</th>
                 <th>Serial Number</th>
                 <th>Date</th>
                 <th>Status</th>
-            </tr>
-
-            <tr>
-                <td>Humaira Hossain</td>
-                <td>Laptop</td>
-                <td>LAP001</td>
-                <td>2026-10-10</td>
-                <td><span class="officer-status officer-active">Active</span></td>
-            </tr>
-
-            <tr>
-                <td>Hamim Hossain</td>
-                <td>Mobile</td>
-                <td>MOB002</td>
-                <td>2026-10-12</td>
-                <td><span class="officer-status officer-expiring">Expiring Soon</span></td>
-            </tr>
-
-            <tr>
-                <td>Rifat Hosen</td>
-                <td>Television</td>
-                <td>TV003</td>
-                <td>2026-10-15</td>
-                <td><span class="officer-status officer-active">Active</span></td>
-            </tr>
-
-        </table>
+              </tr>
+            </thead>
+            <tbody id="recentBody"></tbody>
+          </table>
+        </div>
+      </div>
 
     </div>
+  </div>
 
-</div>
+  <div class="footer">Warranty System | Sales Officer panel</div>
 
 </body>
 </html>

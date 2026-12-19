@@ -1,191 +1,71 @@
+.officer-stat {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--blue-light);
+  border-radius: 8px;
+}
+.officer-stat strong { display: block; font-size: 28px; color: var(--blue); }
+.officer-stat span { font-size: 14px; color: var(--muted); }
+.officer-stat-green  { border-left-color: #2e8b57; }
+.officer-stat-yellow { border-left-color: #d99a00; }
+.officer-stat-red    { border-left-color: #c0392b; }
 
-/* Officer Module Design */
+.officer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.officer-toolbar input,
+.officer-toolbar select {
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 14px;
+}
+.officer-toolbar input { flex: 1; min-width: 200px; }
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f7fb;
-    color: #263445;
+.officer-link { margin: 14px 0 0; font-size: 14px; }
+
+
+.officer-form { max-width: 560px; }
+.officer-preview {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #eef3fb;
+  border: 1px dashed var(--blue-light);
+  border-radius: 6px;
+  font-size: 14px;
 }
 
-.officer-sidebar {
-    width: 220px;
-    height: 100vh;
-    background: #20364d;
-    color: white;
-    position: fixed;
-    padding: 15px;
-    box-sizing: border-box;
+
+.officer-detail {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 8px 12px;
+  margin: 0;
 }
+.officer-detail dt { color: var(--muted); }
+.officer-detail dd { margin: 0; font-weight: bold; }
 
-.officer-sidebar h3 {
-    margin-bottom: 30px;
-}
+.officer-stat { cursor: pointer; }
+.officer-stat:hover { background: #f6f9ff; }
 
-.officer-sidebar a {
-    display: block;
-    color: white;
-    text-decoration: none;
-    padding: 12px;
-    margin-bottom: 8px;
-    border-radius: 5px;
-}
+.officer-hide { display: none; }
 
-.officer-sidebar a:hover,
-.officer-sidebar a.active {
-    background: #1976d2;
-}
+.officer-scroll { max-height: 420px; overflow: auto; }
+.officer-gap { margin-top: 14px; }
+.officer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.officer-note { margin-bottom: 14px; padding: 10px 14px; background: #e6f4ec; border: 1px solid #2e8b57; border-radius: 6px; font-size: 14px; }
+.officer-msg { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+#customerResult .box { margin-top: 20px; }
 
-.officer-main {
-    margin-left: 220px;
-    padding: 25px;
-}
+.officer-certificate { max-width: 560px; border: 2px solid var(--blue-light); }
+.officer-certificate h2 { text-align: center; }
 
-.officer-header {
-    background: white;
-    padding: 18px;
-    border-radius: 8px;
-    margin-bottom: 25px;
-    display: flex;
-    justify-content: space-between;
-}
-
-.officer-cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-bottom: 25px;
-}
-
-.officer-card {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    border-left: 4px solid #1976d2;
-}
-
-.officer-card h2 {
-    color: #1976d2;
-}
-
-.officer-box {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-}
-
-.officer-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
-
-.officer-table th,
-.officer-table td {
-    padding: 13px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-}
-
-.officer-table th {
-    background: #edf3fa;
-}
-
-.officer-btn {
-    background: #1976d2;
-    color: white;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.officer-btn:hover {
-    background: #125ca8;
-}
-
-.officer-input,
-.officer-select {
-    width: 100%;
-    padding: 11px;
-    margin: 8px 0 15px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-}
-
-.officer-form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-
-.officer-form label {
-    font-weight: bold;
-}
-
-.officer-status {
-    padding: 5px 10px;
-    border-radius: 15px;
-    font-size: 12px;
-}
-
-.officer-active {
-    background: #d6f5e3;
-    color: #16834b;
-}
-
-.officer-expiring {
-    background: #fff0c2;
-    color: #9b6900;
-}
-
-.officer-expired {
-    background: #ffdada;
-    color: #c62828;
-}
-
-.officer-link {
-    color: #1976d2;
-    text-decoration: none;
-}
-
-@media (max-width: 800px) {
-    .officer-sidebar {
-        width: 160px;
-    }
-
-    .officer-main {
-        margin-left: 160px;
-        padding: 12px;
-    }
-
-    .officer-cards {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .officer-form {
-        grid-template-columns: 1fr;
-    }
-
-    .officer-table {
-        font-size: 12px;
-    }
-}
-
-@media (max-width: 500px) {
-    .officer-sidebar {
-        position: static;
-        width: 100%;
-        height: auto;
-    }
-
-    .officer-main {
-        margin-left: 0;
-    }
-
-    .officer-cards {
-        grid-template-columns: 1fr;
-    }
+@media print {
+  .header, .sidebar, .footer, .page-title, .no-print { display: none !important; }
+  body { background: #fff; }
 }

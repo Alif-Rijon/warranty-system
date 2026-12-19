@@ -1,116 +1,100 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Register Warranty</title>
-
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/layout.css">
-    <link rel="stylesheet" href="../css/status.css">
-    <link rel="stylesheet" href="../css/officer.css">
-
-    <script src="../js/officer.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Warranty</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/status.css">
+  <link rel="stylesheet" href="../css/officer.css">
+  <script src="../js/common.js" defer></script>
+  <script src="../js/officer_data.js" defer></script>
+  <script src="../js/officer.js" defer></script>
 </head>
-
 <body>
 
-<div class="officer-sidebar">
-    <h3>Warranty System</h3>
-    <p>Sales Officer</p>
+  <div class="header">
+    <div class="brand">Warranty System</div>
+    <div class="user">Sales Officer</div>
+  </div>
 
-    <a href="officer_dashboard.html">Dashboard</a>
-    <a href="officer_customers.html">Customers</a>
-    <a href="officer_register_warranty.html" class="active">Register Warranty</a>
-    <a href="officer_warranty_search.html">Warranty Search</a>
-    <a href="officer_expiry_report.html">Expiry Report</a>
-</div>
+  <div class="wrapper">
 
-<div class="officer-main">
-
-    <div class="officer-header">
-        <h2>Register New Warranty</h2>
-        <span>Officer</span>
+    <div class="sidebar">
+      <div class="menu-title">Officer menu</div>
+      <a href="officer_dashboard.html">Dashboard</a>
+      <a href="officer_customers.html">Customers</a>
+      <a href="officer_register_warranty.html" class="active">Register Warranty</a>
+      <a href="officer_certificate.html">Warranty Certificate</a>
+      <a href="officer_sales_report.html">Sales Report</a>
     </div>
 
-    <div class="officer-box">
+    <div class="main">
+
+      <div class="page-title">
+        <h1>Register Warranty</h1>
+      </div>
+
+      <div class="box officer-form">
 
         <form id="warrantyForm">
 
-            <h3>Customer Information</h3>
+          <div class="form-row">
+            <label for="customer">Customer</label>
+            <select id="customer" name="customer" required>
+              <option value="">-- Select customer --</option>
+            </select>
+          </div>
 
-            <div class="officer-form">
+          <div class="form-row">
+            <label for="product">Product</label>
+            <select id="product" name="product" required>
+              <option value="">-- Select product --</option>
+              <option>Laptop</option>
+              <option>Mobile</option>
+              <option>Television</option>
+            </select>
+          </div>
 
-                <div>
-                    <label>Customer Name</label>
-                    <input type="text" class="officer-input"
-                    placeholder="Enter customer name" required>
-                </div>
+          <div class="form-row">
+            <label for="serialNo">Serial Number</label>
+            <input type="text" id="serialNo" name="serialNo" placeholder="e.g. LAP006" required>
+          </div>
 
-                <div>
-                    <label>Phone Number</label>
-                    <input type="tel" class="officer-input"
-                    placeholder="Enter phone number" required>
-                </div>
+          <div class="form-row">
+            <label for="invoiceNo">Invoice No.</label>
+            <input type="text" id="invoiceNo" name="invoiceNo" placeholder="e.g. INV-2026-0501" required>
+          </div>
 
-            </div>
+          <div class="form-row">
+            <label for="purchaseDate">Purchase Date</label>
+            <input type="date" id="purchaseDate" name="purchaseDate" required>
+          </div>
 
-            <h3>Product Information</h3>
+          <div class="form-row">
+            <label for="months">Warranty Months</label>
+            <input type="number" id="months" name="months" min="1" placeholder="Filled from the product" required>
+            <p class="form-note">Filled from the product. You can change it.</p>
+          </div>
 
-            <div class="officer-form">
+          <div class="form-row">
+            <label for="expiryDate">Expiry Date</label>
+            <input type="date" id="expiryDate" name="expiryDate" readonly>
+          </div>
 
-                <div>
-                    <label>Product Name</label>
-                    <select class="officer-select" required>
-                        <option value="">Select Product</option>
-                        <option>Laptop</option>
-                        <option>Mobile</option>
-                        <option>Television</option>
-                        <option>PC</option>
-                        <option>Washing Machine</option>
-                    </select>
-                </div>
+          <div class="officer-preview" id="preview">Expiry date and status will appear here.</div>
 
-                <div>
-                    <label>Serial Number</label>
-                    <input type="text" class="officer-input"
-                    placeholder="Enter serial number" required>
-                </div>
-
-                <div>
-                    <label>Purchase Date</label>
-                    <input type="date" id="purchaseDate"
-                    class="officer-input" required>
-                </div>
-
-                <div>
-                    <label>Warranty Period</label>
-                    <select id="warrantyPeriod"
-                    class="officer-select" required>
-                        <option value="">Select Period</option>
-                        <option value="6">6 Months</option>
-                        <option value="12">12 Months</option>
-                        <option value="24">24 Months</option>
-                        <option value="36">36 Months</option>
-                    </select>
-                </div>
-
-            </div>
-
-            <h3>Warranty Expiry Date</h3>
-
-            <input type="text" id="expiryDate"
-            class="officer-input"
-            placeholder="Expiry date will appear here"
-            readonly>
-
-            <button type="submit" class="officer-btn">
-                Register Warranty
-            </button>
+          <button type="submit" class="btn">Save Warranty</button>
+          <a href="officer_dashboard.html" class="btn btn-gray">Cancel</a>
 
         </form>
+      </div>
 
     </div>
+  </div>
 
-</div>
+  <div class="footer">Warranty System | Sales Officer panel</div>
 
 </body>
 </html>
