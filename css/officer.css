@@ -31,15 +31,6 @@
 
 
 .officer-form { max-width: 560px; }
-.officer-preview {
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  background: #eef3fb;
-  border: 1px dashed var(--blue-light);
-  border-radius: 6px;
-  font-size: 14px;
-}
-
 
 .officer-detail {
   display: grid;
@@ -50,18 +41,21 @@
 .officer-detail dt { color: var(--muted); }
 .officer-detail dd { margin: 0; font-weight: bold; }
 
-.officer-stat { cursor: pointer; }
-.officer-stat:hover { background: #f6f9ff; }
+/* clickable dashboard cards */
+.officer-card { display: block; color: inherit; text-decoration: none; }
+.officer-card .officer-stat { cursor: pointer; }
+.officer-card:hover .officer-stat { background: #f6f9ff; }
 
-.officer-hide { display: none; }
-
+/* long list inside a box (scrolls) */
 .officer-scroll { max-height: 420px; overflow: auto; }
 .officer-gap { margin-top: 14px; }
+.officer-gap-top { margin-top: 20px; }
 .officer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .officer-note { margin-bottom: 14px; padding: 10px 14px; background: #e6f4ec; border: 1px solid #2e8b57; border-radius: 6px; font-size: 14px; }
 .officer-msg { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
-#customerResult .box { margin-top: 20px; }
+.officer-error { display: block; margin-top: 4px; font-size: 13px; color: #c0392b; }
 
+/* warranty certificate */
 .officer-certificate { max-width: 560px; border: 2px solid var(--blue-light); }
 .officer-certificate h2 { text-align: center; }
 
