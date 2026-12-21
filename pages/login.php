@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-require_once '../includes/db.php';
+require_once dirname(__DIR__) . '/includes/db.php';
 
 function loginEscape($value) {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
@@ -19,6 +19,9 @@ $dashboards = [
     'customer'   => ['customer_dashboard.php', 'customer_dashboard.html']
 ];
 
+// Hash of a random password. Only used to keep login timing equal.
+$dummyHash = '$2y$10$s20LsX.CE3MqBUxebsdUQOwsTkD6AgAwVaqIgWr8j5HpVIrcFr.Fm';
+
 $email = '';
 $errors = ['email' => '', 'password' => ''];
 $message = '';
@@ -32,7 +35,9 @@ if (is_string($roleFromLink) && isset($dashboards[$roleFromLink])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (!hash_equals($_SESSION['login_csrf'], (string) ($_POST['csrf_token'] ?? ''))) {
+    $sentToken = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '';
+
+    if (!hash_equals($_SESSION['login_csrf'], $sentToken)) {
         http_response_code(403);
         exit('Invalid form token. Please go back and refresh the page.');
     }
@@ -63,7 +68,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$email]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (!$user || !password_verify($password, $user['password_hash'])) {
+            // Always run password_verify, even for an unknown email, so the
+            // response time does not show which emails are registered.
+            $hashToCheck = $user ? $user['password_hash'] : $dummyHash;
+            $passwordOk = password_verify($password, $hashToCheck);
+
+            if (!$user || !$passwordOk) {
                 $errors['password'] = 'Wrong email or password.';
             } elseif ($user['account_status'] !== 'active') {
                 $message = 'This account is deactivated. Contact the administrator.';
