@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -8,15 +7,32 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// 2. Database connection
-// Assumes db.php provides a PDO connection named $pdo.
+// 2. Database connection (includes/db.php creates $pdo)
 $pdo = null;
-require_once '../includes/db.php';
+require_once dirname(__DIR__) . '/includes/db.php';
+
 if (!$pdo instanceof PDO) {
-  throw new RuntimeException('Database connection is unavailable.');
+    http_response_code(500);
+    exit('Database connection is unavailable.');
 }
 
 $userId = (int) $_SESSION['user_id'];
+
+// Check the account in the database, not only in the session.
+$stmt = $pdo->prepare("
+    SELECT role
+    FROM users
+    WHERE user_id = ?
+      AND account_status = 'active'
+    LIMIT 1
+");
+$stmt->execute([$userId]);
+$role = $stmt->fetchColumn();
+
+if ($role === false) {
+    header("Location: login.php");
+    exit;
+}
 
 // Prevent HTML injection
 function escape($value) {
@@ -25,6 +41,11 @@ function escape($value) {
         ENT_QUOTES,
         'UTF-8'
     );
+}
+
+// Read a form field as text (an array or missing field becomes '')
+function postText($name) {
+    return is_string($_POST[$name] ?? null) ? $_POST[$name] : '';
 }
 
 // 3. Generate CSRF token
@@ -45,19 +66,17 @@ $success = '';
 // 4. Process password change
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $csrfToken = $_POST['csrf_token'] ?? '';
-
     if (!hash_equals(
         $_SESSION['password_csrf'],
-        $csrfToken
+        postText('csrf_token')
     )) {
         http_response_code(403);
         exit('Invalid security token. Please refresh the page.');
     }
 
-    $currentPassword = $_POST['currentPassword'] ?? '';
-    $newPassword = $_POST['newPassword'] ?? '';
-    $confirmPassword = $_POST['confirmPassword'] ?? '';
+    $currentPassword = postText('currentPassword');
+    $newPassword = postText('newPassword');
+    $confirmPassword = postText('confirmPassword');
 
     // 5. Server-side validation
 
@@ -67,12 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($newPassword === '') {
         $errors['new'] = 'New password is required.';
-    } elseif (strlen($newPassword) < 8) {
+    } elseif (mb_strlen($newPassword) < 8) {
         $errors['new'] =
             'Password must contain at least 8 characters.';
     } elseif (strlen($newPassword) > 72) {
+        // bcrypt only uses the first 72 bytes
         $errors['new'] =
-            'Password must not exceed 72 bytes.';
+            'Password is too long (maximum 72 bytes; '
+            . 'non-English characters use more than one).';
     }
 
     if ($confirmPassword === '') {
@@ -84,9 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // 6. Check database if input validation passes
-    if (
-        !array_filter($errors)
-    ) {
+    if (!array_filter($errors)) {
         try {
 
             // Read existing password hash
@@ -130,8 +149,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
 
                 // 8. Update password in MySQL
-                // Existing hash condition prevents overwriting
-                // another password update made concurrently.
+                // The old-hash condition prevents overwriting
+                // another password update made at the same time.
                 $update = $pdo->prepare("
                     UPDATE users
                     SET password_hash = ?
@@ -173,7 +192,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -183,18 +201,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <title>Change Password | WarrantyDesk</title>
 
-  <link rel="icon" href="../images/favicon.ico">
-
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/status.css">
   <link rel="stylesheet" href="../css/index.css">
   <link rel="stylesheet" href="../css/login.css">
   <link rel="stylesheet" href="../css/technician.css">
-
-  <!-- This form is processed by PHP. The previous
-       static JS password handler must not intercept it. -->
-
 </head>
 
 <body class="technician-page">
@@ -206,9 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div class="user">
-      <?= escape(
-          $_SESSION['full_name'] ?? 'Service Technician'
-      ) ?>
+      <?= escape($_SESSION['full_name'] ?? 'My Account') ?>
     </div>
 
   </header>
@@ -216,23 +226,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="wrapper">
 
     <nav class="sidebar"
-         aria-label="Technician navigation">
+         aria-label="Account navigation">
 
       <div class="menu-title">
-        Technician
+        <?= $role === 'technician' ? 'Technician' : 'Account' ?>
       </div>
 
-      <a href="technician_dashboard.php">
-        Dashboard
-      </a>
+      <?php if ($role === 'technician'): ?>
+        <a href="technician_dashboard.php">
+          Dashboard
+        </a>
 
-      <a href="technician_jobs.php">
-        Assigned Jobs
-      </a>
-
-      <a href="technician_service_log.php">
-        Claim Details
-      </a>
+        <a href="technician_jobs.php">
+          Assigned Jobs
+        </a>
+      <?php endif; ?>
 
       <a href="profile.php">
         Profile
@@ -279,9 +287,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <input
             type="hidden"
             name="csrf_token"
-            value="<?= escape(
-                $_SESSION['password_csrf']
-            ) ?>"
+            value="<?= escape($_SESSION['password_csrf']) ?>"
           >
 
           <!-- Current Password -->
