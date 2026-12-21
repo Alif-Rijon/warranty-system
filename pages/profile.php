@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -35,11 +34,13 @@ $success = isset($_GET['updated'])
     ? 'Your profile has been updated successfully.'
     : '';
 
+// Only active accounts can use this page.
 $stmt = $pdo->prepare("
     SELECT user_id, full_name, email, role,
            phone, address, profile_photo
     FROM users
     WHERE user_id = ?
+      AND account_status = 'active'
     LIMIT 1
 ");
 $stmt->execute([$userId]);
@@ -54,15 +55,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!hash_equals(
         $_SESSION['profile_csrf'],
-        $_POST['csrf_token'] ?? ''
+        (string) ($_POST['csrf_token'] ?? '')
     )) {
         http_response_code(403);
         exit('Invalid form token.');
     }
 
-    $fullName = trim($_POST['full_name'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $address = trim($_POST['address'] ?? '');
+    $fullName = trim((string) ($_POST['full_name'] ?? ''));
+    $phone = trim((string) ($_POST['phone'] ?? ''));
+    $address = trim((string) ($_POST['address'] ?? ''));
 
     if (
         $fullName === '' ||
@@ -71,8 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ) {
         $error = 'All required fields must be completed.';
     } elseif (
-        strlen($fullName) > 150 ||
-        strlen($address) > 1000
+        // Limits match users.full_name VARCHAR(100) and users.address VARCHAR(255).
+        mb_strlen($fullName) > 100 ||
+        mb_strlen($address) > 255
     ) {
         $error = 'A profile field exceeds the allowed length.';
     } elseif (!preg_match('/^01[3-9][0-9]{8}$/', $phone)) {
@@ -150,10 +152,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $_SESSION['full_name'] = $fullName;
 
+                // Delete the photo that was just replaced.
+                $oldPhoto = (string) $user['profile_photo'];
+
+                if (
+                    $oldPhoto !== $photoName &&
+                    preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $oldPhoto) &&
+                    is_file(dirname(__DIR__) . '/uploads/' . $oldPhoto)
+                ) {
+                    unlink(dirname(__DIR__) . '/uploads/' . $oldPhoto);
+                }
+
                 header("Location: profile.php?updated=1");
                 exit;
 
             } catch (PDOException $e) {
+                // Do not keep a new photo that the database never recorded.
+                if ($photoName !== $user['profile_photo']) {
+                    @unlink(dirname(__DIR__) . '/uploads/' . $photoName);
+                }
+
+                error_log($e->getMessage());
                 $error = 'Unable to update your profile.';
             }
         }
@@ -173,14 +192,12 @@ if (
     $photoUrl = '../uploads/' . rawurlencode($user['profile_photo']);
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile - WarrantyDesk</title>
-    <link rel="icon" href="../images/favicon.ico">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/status.css">
@@ -201,7 +218,7 @@ if (
 <nav class="sidebar" aria-label="Account navigation">
     <div class="menu-title">Account</div>
 
-    <?php if (in_array($user['role'], ['technician', 'Service Technician'], true)): ?>
+    <?php if ($user['role'] === 'technician'): ?>
         <a href="technician_dashboard.php">Dashboard</a>
         <a href="technician_jobs.php">Assigned Jobs</a>
     <?php endif; ?>
@@ -279,7 +296,7 @@ if (
                     type="text"
                     id="full_name"
                     name="full_name"
-                    maxlength="150"
+                    maxlength="100"
                     value="<?= profileEscape($user['full_name']) ?>"
                     required
                 >
@@ -302,7 +319,7 @@ if (
                 <input
                     type="text"
                     id="role"
-                    value="<?= profileEscape($user['role']) ?>"
+                    value="<?= profileEscape(ucfirst($user['role'])) ?>"
                     readonly
                 >
             </div>
@@ -326,7 +343,7 @@ if (
                 <textarea
                     id="address"
                     name="address"
-                    maxlength="1000"
+                    maxlength="255"
                     required
                 ><?= profileEscape($user['address']) ?></textarea>
             </div>
