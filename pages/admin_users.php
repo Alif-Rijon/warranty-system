@@ -1,86 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User &amp; Role Management - WarrantyDesk</title>
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/status.css">
-  <link rel="stylesheet" href="../css/admin.css">
-  <script src="../js/admin.js" defer></script>
-</head>
-<body>
+<?php
+// User management
+require_once "../includes/auth.php";
+require_login("admin");
+require_once "../includes/db.php";
 
-  <header class="header">
-    <div class="brand">Warranty<span class="admin-brand-accent">Desk</span></div>
-    <div class="user admin-user">System Administrator <span class="admin-avatar">R</span></div>
-  </header>
+// Form errors and old values
+$errors = $errors ?? [];
+$old = $old ?? [];
 
-  <div class="wrapper">
+$role_names = ["officer" => "Sales & Warranty Officer", "technician" => "Service Technician"];
 
-    <aside class="sidebar">
-      <div class="menu-title">Administrator</div>
-      <a href="admin_dashboard.php">Dashboard</a>
-      <a href="admin_users.php" class="active">User &amp; Role Management</a>
-      <a href="admin_products.php">Product Catalogue</a>
-      <a href="admin_claims_queue.php">Claims Queue</a>
-      <a href="admin_reports.php">Reports</a>
-      <div class="menu-title">Account</div>
-      <a href="profile.html">Profile</a>
-      <a href="change_password.html">Change Password</a>
-      <a href="login.php">Logout</a>
-    </aside>
+// Load account for editing
+if (count($old) == 0 && isset($_GET["edit"])) {
+    $edit_id = filter_var($_GET["edit"], FILTER_VALIDATE_INT);
+    if ($edit_id !== false) {
+        $stmt = $conn->prepare("SELECT user_id, full_name, email, phone, role FROM users WHERE user_id = ? AND role IN ('officer', 'technician')");
+        $stmt->bind_param("i", $edit_id);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
 
-    <main class="main">
+        if ($row !== null) {
+            $old = [
+                "user_id" => $row["user_id"],
+                "name"    => $row["full_name"],
+                "email"   => $row["email"],
+                "phone"   => $row["phone"],
+                "role"    => $row["role"]
+            ];
+        }
+    }
+}
 
-            <div class="page-title">
+// Check edit mode
+$editing = ($old["user_id"] ?? "") !== "";
+
+// Staff accounts
+$staff = $conn->query("SELECT user_id, full_name, email, phone, role, account_status FROM users WHERE role IN ('officer', 'technician') ORDER BY user_id");
+
+$page_title = "User & Role Management";
+$active_menu = "users";
+include "../includes/admin_header.php";
+?>
+
+      <div class="page-title">
         <div>
           <h1>User &amp; Role Management</h1>
           <p class="admin-subtitle">Create, edit, deactivate and reset accounts for officers and technicians</p>
         </div>
       </div>
 
-      <div id="userMsg" class="admin-msg" hidden></div>
-
       <!-- Create / edit form -->
       <div class="box">
-        <h2 id="userFormTitle">Create staff account</h2>
-        <form id="userForm" novalidate>
+        <h2>
+          <?php
+          if ($editing) {
+              echo "Edit staff account (U-" . str_pad($old["user_id"], 3, "0", STR_PAD_LEFT) . ")";
+          } else {
+              echo "Create staff account";
+          }
+          ?>
+        </h2>
+
+        <form id="userForm" action="admin_users_process.php" method="POST" novalidate>
+          <input type="hidden" name="action" value="save">
+          <input type="hidden" id="userId" name="user_id" value="<?php echo htmlspecialchars($old["user_id"] ?? ""); ?>">
+
           <div class="admin-form-grid">
             <div class="form-row">
               <label for="userName">Full name</label>
-              <input type="text" id="userName" name="full_name" placeholder="e.g. Rijon Sikder">
-              <small class="admin-error"></small>
+              <input type="text" id="userName" name="name" placeholder="e.g. Tanvir Hasan"
+                     value="<?php echo htmlspecialchars($old["name"] ?? ""); ?>">
+              <span class="admin-error" id="userNameError"><?php echo $errors["name"] ?? ""; ?></span>
             </div>
+
             <div class="form-row">
               <label for="userEmail">Email</label>
-              <input type="email" id="userEmail" name="email" placeholder="name@warrantydesk.com">
-              <small class="admin-error"></small>
+              <input type="email" id="userEmail" name="email" placeholder="name@warrantydesk.com"
+                     value="<?php echo htmlspecialchars($old["email"] ?? ""); ?>">
+              <span class="admin-error" id="userEmailError"><?php echo $errors["email"] ?? ""; ?></span>
             </div>
+
             <div class="form-row">
               <label for="userPhone">Phone</label>
-              <input type="text" id="userPhone" name="phone" placeholder="01712345678">
-              <small class="admin-error"></small>
+              <input type="text" id="userPhone" name="phone" placeholder="01712345678"
+                     value="<?php echo htmlspecialchars($old["phone"] ?? ""); ?>">
+              <span class="admin-error" id="userPhoneError"><?php echo $errors["phone"] ?? ""; ?></span>
             </div>
+
             <div class="form-row">
               <label for="userRole">Role</label>
               <select id="userRole" name="role">
                 <option value="">-- Select role --</option>
-                <option value="Sales &amp; Warranty Officer">Sales &amp; Warranty Officer</option>
-                <option value="Service Technician">Service Technician</option>
+                <?php foreach ($role_names as $value => $label): ?>
+                  <option value="<?php echo $value; ?>" <?php if (($old["role"] ?? "") == $value) echo "selected"; ?>>
+                    <?php echo htmlspecialchars($label); ?>
+                  </option>
+                <?php endforeach; ?>
               </select>
-              <small class="admin-error"></small>
+              <span class="admin-error" id="userRoleError"><?php echo $errors["role"] ?? ""; ?></span>
             </div>
+
             <div class="form-row">
-              <label for="userPassword">Temporary password</label>
-              <input type="password" id="userPassword" name="password" placeholder="At least 6 characters">
-              <small class="admin-error"></small>
+              <label for="userPassword"><?php echo $editing ? "New password (optional)" : "Temporary password"; ?></label>
+              <input type="password" id="userPassword" name="password"
+                     placeholder="<?php echo $editing ? "Leave empty to keep the old password" : "At least 6 characters"; ?>">
+              <span class="admin-error" id="userPasswordError"><?php echo $errors["password"] ?? ""; ?></span>
             </div>
           </div>
+
+          <p class="form-note">Customers register themselves, so only staff accounts are created here.</p>
+
           <div class="admin-form-buttons">
-            <button type="submit" id="userSubmit" class="btn">Create Account</button>
-            <button type="button" id="userCancel" class="btn btn-gray">Cancel</button>
+            <button type="submit" class="btn"><?php echo $editing ? "Update Account" : "Create Account"; ?></button>
+            <a href="admin_users.php" class="btn btn-gray">Cancel</a>
           </div>
         </form>
       </div>
@@ -89,8 +122,12 @@
       <div class="box">
         <h2>Staff accounts</h2>
 
+        <!-- Search and filters -->
         <div class="admin-toolbar" data-table="usersTable">
-          <input type="text" class="admin-search" placeholder="Search by name, email or phone">
+          <div class="admin-search-box">
+            <input type="text" class="admin-search" data-suggest="users" placeholder="Search by name, email or phone" autocomplete="off">
+            <div class="admin-suggest"></div>
+          </div>
           <select data-col="4">
             <option value="">All roles</option>
             <option value="Sales &amp; Warranty Officer">Sales &amp; Warranty Officer</option>
@@ -103,6 +140,7 @@
           </select>
         </div>
 
+        <!-- Staff accounts table -->
         <div class="table-wrap">
           <table id="usersTable">
             <thead>
@@ -111,47 +149,45 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>U-003</td><td>Tanvir Hasan</td><td>tanvir@warrantydesk.com</td><td>01712345678</td>
-                <td>Sales &amp; Warranty Officer</td>
-                <td><span class="badge badge-active">Active</span></td>
-                <td class="admin-actions">
-                  <button type="button" class="btn btn-small" data-action="edit">Edit</button>
-                  <button type="button" class="btn btn-small btn-gray" data-action="reset">Reset Password</button>
-                  <button type="button" class="btn btn-small admin-btn-danger" data-action="toggle">Deactivate</button>
-                </td>
-              </tr>
-              <tr>
-                <td>U-005</td><td>Rahim Uddin</td><td>rahim@warrantydesk.com</td><td>01911556677</td>
-                <td>Service Technician</td>
-                <td><span class="badge badge-active">Active</span></td>
-                <td class="admin-actions">
-                  <button type="button" class="btn btn-small" data-action="edit">Edit</button>
-                  <button type="button" class="btn btn-small btn-gray" data-action="reset">Reset Password</button>
-                  <button type="button" class="btn btn-small admin-btn-danger" data-action="toggle">Deactivate</button>
-                </td>
-              </tr>
-              <tr>
-                <td>U-009</td><td>Jahid Islam</td><td>jahid@warrantydesk.com</td><td>01799887766</td>
-                <td>Sales &amp; Warranty Officer</td>
-                <td><span class="badge admin-badge-inactive">Deactivated</span></td>
-                <td class="admin-actions">
-                  <button type="button" class="btn btn-small" data-action="edit">Edit</button>
-                  <button type="button" class="btn btn-small btn-gray" data-action="reset">Reset Password</button>
-                  <button type="button" class="btn btn-small" data-action="toggle">Activate</button>
-                </td>
-              </tr>
+              <?php while ($user = $staff->fetch_assoc()): ?>
+                <?php $is_active = ($user["account_status"] == "active"); ?>
+                <tr>
+                  <td>U-<?php echo str_pad($user["user_id"], 3, "0", STR_PAD_LEFT); ?></td>
+                  <td><?php echo htmlspecialchars($user["full_name"]); ?></td>
+                  <td><?php echo htmlspecialchars($user["email"]); ?></td>
+                  <td><?php echo htmlspecialchars($user["phone"]); ?></td>
+                  <td><?php echo htmlspecialchars($role_names[$user["role"]]); ?></td>
+                  <td>
+                    <?php if ($is_active): ?>
+                      <span class="badge badge-active">Active</span>
+                    <?php else: ?>
+                      <span class="badge admin-badge-inactive">Deactivated</span>
+                    <?php endif; ?>
+                  </td>
+                  <td class="admin-actions">
+                    <a href="admin_users.php?edit=<?php echo $user["user_id"]; ?>" class="btn btn-small">Edit</a>
+
+                    <form action="admin_users_process.php" method="POST"
+                          onsubmit="return confirm('Reset the password of this account?');">
+                      <input type="hidden" name="action" value="reset">
+                      <input type="hidden" name="user_id" value="<?php echo $user["user_id"]; ?>">
+                      <button type="submit" class="btn btn-small btn-gray">Reset Password</button>
+                    </form>
+
+                    <form action="admin_users_process.php" method="POST"
+                          onsubmit="return confirm('<?php echo $is_active ? "Deactivate" : "Activate"; ?> this account?');">
+                      <input type="hidden" name="action" value="toggle">
+                      <input type="hidden" name="user_id" value="<?php echo $user["user_id"]; ?>">
+                      <button type="submit" class="btn btn-small <?php if ($is_active) echo "admin-btn-danger"; ?>">
+                        <?php echo $is_active ? "Deactivate" : "Activate"; ?>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              <?php endwhile; ?>
             </tbody>
           </table>
         </div>
       </div>
 
-    </main>
-  </div>
-
-  <footer class="footer">
-    &copy; 2026 WarrantyDesk &middot; Warranty and Service Management System
-  </footer>
-
-</body>
-</html>
+<?php include "../includes/admin_footer.php"; ?>

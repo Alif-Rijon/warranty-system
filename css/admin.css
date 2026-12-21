@@ -141,3 +141,28 @@
   .box { border: 0; padding: 0 0 12px; }
   th { background: #ddd !important; color: #000 !important; }
 }
+
+
+.admin-actions form { display: inline; }
+.admin-actions a + form,
+.admin-actions form + form { margin-left: 4px; }
+.form-row .admin-valid { border-color: #2e8b57; }
+
+/* ---------- AJAX search suggestions ---------- */
+.admin-search-box { position: relative; flex: 1; min-width: 200px; }
+.admin-search-box .admin-search { width: 100%; }
+.admin-suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin-top: 2px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.admin-suggest:empty { display: none; }
+.admin-suggest-item { padding: 8px 10px; font-size: 14px; cursor: pointer; }
+.admin-suggest-item:hover { background: #eef3fb; }
