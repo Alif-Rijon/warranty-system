@@ -1,16 +1,20 @@
-
 <?php
 session_start();
 
 if (
     !isset($_SESSION['user_id']) ||
-    !in_array($_SESSION['role'] ?? '', ['technician', 'Service Technician'], true)
+    ($_SESSION['role'] ?? '') !== 'technician'
 ) {
     header("Location: login.php");
     exit;
 }
 
-require_once '../includes/db.php';
+require_once dirname(__DIR__) . '/includes/db.php';
+
+if (!isset($pdo) || !($pdo instanceof PDO)) {
+    http_response_code(500);
+    exit('Database connection unavailable.');
+}
 
 $technicianId = (int) $_SESSION['user_id'];
 
@@ -18,9 +22,21 @@ function jobsEscape($value) {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-// Allowed search and status filters
-$search = trim($_GET['search'] ?? '');
-$status = $_GET['status'] ?? '';
+// Check the account in the database, not only in the session.
+$stmt = $pdo->prepare("
+    SELECT user_id
+    FROM users
+    WHERE user_id = ?
+      AND role = 'technician'
+      AND account_status = 'active'
+    LIMIT 1
+");
+$stmt->execute([$technicianId]);
+
+if (!$stmt->fetchColumn()) {
+    header("Location: login.php");
+    exit;
+}
 
 $allowedStatuses = [
     'Pending',
@@ -30,6 +46,10 @@ $allowedStatuses = [
     'Rejected',
     'Delivered'
 ];
+
+// Search and status filters (ignore anything that is not plain text)
+$search = is_string($_GET['search'] ?? null) ? trim($_GET['search']) : '';
+$status = is_string($_GET['status'] ?? null) ? $_GET['status'] : '';
 
 if (!in_array($status, $allowedStatuses, true)) {
     $status = '';
@@ -65,11 +85,20 @@ if ($search !== '') {
         )
     ";
 
-    $term = '%' . $search . '%';
-    $params['search_claim'] = $term;
-    $params['search_product'] = $term;
-    $params['search_serial'] = $term;
-    $params['search_customer'] = $term;
+    // Claims are shown as CLM-1049, so "CLM-1049" and "#1049" find claim 1049.
+    $claimTerm = preg_replace('/^(clm-?)/i', '', ltrim($search, '#'));
+
+    if ($claimTerm === '') {
+        $claimTerm = $search;
+    }
+
+    // Treat % and _ typed by the user as normal characters.
+    $escape = fn($text) => '%' . addcslashes($text, '\\%_') . '%';
+
+    $params['search_claim'] = $escape($claimTerm);
+    $params['search_product'] = $escape($search);
+    $params['search_serial'] = $escape($search);
+    $params['search_customer'] = $escape($search);
 }
 
 if ($status !== '') {
@@ -79,20 +108,26 @@ if ($status !== '') {
 
 $sql .= " ORDER BY c.claim_date DESC, c.claim_id DESC ";
 
-/** @var PDO $pdo */
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 
 $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
-?>
 
+// Total jobs for this technician, to tell "none assigned" from "no match".
+$stmt = $pdo->prepare("
+    SELECT COUNT(*)
+    FROM claims
+    WHERE assigned_technician_id = ?
+");
+$stmt->execute([$technicianId]);
+$totalJobs = (int) $stmt->fetchColumn();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assigned Jobs - WarrantyDesk</title>
-    <link rel="icon" href="../images/favicon.ico">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/status.css">
@@ -103,7 +138,9 @@ $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <header class="header">
     <div class="brand">WarrantyDesk</div>
-    <div class="user">Service Technician</div>
+    <div class="user">
+        <?= jobsEscape($_SESSION['full_name'] ?? 'Service Technician') ?>
+    </div>
 </header>
 
 <div class="wrapper">
@@ -111,7 +148,7 @@ $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <nav class="sidebar" aria-label="Technician navigation">
     <div class="menu-title">Technician</div>
     <a href="technician_dashboard.php">Dashboard</a>
-    <a href="technician_jobs.php" class="active">Assigned Jobs</a>
+    <a href="technician_jobs.php" class="active" aria-current="page">Assigned Jobs</a>
     <a href="profile.php">Profile</a>
     <a href="change_password.php">Change Password</a>
     <a href="logout.php">Logout</a>
@@ -131,7 +168,7 @@ $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <form method="GET" action="technician_jobs.php">
 
-            <div class="technician-two-col">
+            <div class="technician-filter">
 
                 <div class="form-row">
                     <label for="search">Search Jobs</label>
@@ -141,6 +178,7 @@ $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         name="search"
                         value="<?= jobsEscape($search) ?>"
                         placeholder="Claim, product, serial, customer"
+                        autocomplete="off"
                     >
                 </div>
 
@@ -162,10 +200,12 @@ $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             </div>
 
-            <button type="submit" class="btn">Search</button>
-            <a href="technician_jobs.php" class="btn btn-gray">
-                Reset
-            </a>
+            <div class="technician-actions">
+                <button type="submit" class="btn">Search</button>
+                <a href="technician_jobs.php" class="btn btn-gray">
+                    Reset
+                </a>
+            </div>
         </form>
     </section>
 
@@ -176,27 +216,29 @@ $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <table>
                 <thead>
                     <tr>
-                        <th>Claim ID</th>
-                        <th>Product</th>
-                        <th>Serial Number</th>
-                        <th>Customer</th>
-                        <th>Claim Date</th>
-                        <th>Status</th>
-                        <th>Action</th>
+                        <th scope="col">Claim No.</th>
+                        <th scope="col">Product</th>
+                        <th scope="col">Serial Number</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Claim Date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
 
                 <tbody>
                 <?php if (empty($jobs)): ?>
                     <tr>
-                        <td colspan="7">
-                            No assigned claims found.
+                        <td colspan="7" class="technician-empty">
+                            <?= $totalJobs > 0
+                                ? 'No claims match your search or filter.'
+                                : 'No assigned claims found.' ?>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($jobs as $job): ?>
                     <tr>
-                        <td><?= (int) $job['claim_id'] ?></td>
+                        <td>CLM-<?= (int) $job['claim_id'] ?></td>
 
                         <td>
                             <?= jobsEscape($job['product_name']) ?>
@@ -215,12 +257,14 @@ $jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         </td>
 
                         <td>
-                            <?= jobsEscape($job['status']) ?>
+                            <span class="technician-status technician-status-<?= jobsEscape(str_replace(' ', '-', strtolower($job['status']))) ?>">
+                                <?= jobsEscape($job['status']) ?>
+                            </span>
                         </td>
 
                         <td>
                             <a
-                                class="btn btn-small"
+                                class="btn btn-small technician-table-link"
                                 href="technician_service_log.php?claim_id=<?= (int) $job['claim_id'] ?>"
                             >
                                 View Details
