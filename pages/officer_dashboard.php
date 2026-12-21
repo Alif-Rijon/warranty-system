@@ -61,17 +61,24 @@ $sql = "SELECT users.full_name AS customer, products.name AS product, warranties
         LIMIT 3";
 $recent = $conn->query($sql);
 
+// message saved in the session by the Register page (shown once, then removed)
+$flash = "";
+if (isset($_SESSION["flash"])) {
+    $flash = $_SESSION["flash"];
+    unset($_SESSION["flash"]);
+}
+
 $pageTitle = "Officer Dashboard";
 $active = "officer_dashboard.php";
 require "../includes/officer_top.php";
 ?>
 
       <div class="page-title">
-        <h1>Welcome, Officer!</h1>
+        <h1>Welcome, <?php echo htmlspecialchars($_SESSION["full_name"] ?? "Officer"); ?>!</h1>
       </div>
 
-      <?php if (isset($_GET["saved"])): ?>
-        <p class="officer-note">Warranty saved. It is now in Recent Warranty Registrations.</p>
+      <?php if ($flash !== ""): ?>
+        <p class="officer-note"><?php echo htmlspecialchars($flash); ?></p>
       <?php endif; ?>
 
       <h2>Dashboard Overview</h2>
@@ -141,7 +148,7 @@ require "../includes/officer_top.php";
                 <td><?php echo htmlspecialchars($row["serial_no"]); ?></td>
                 <td><?php echo $row["expiry_date"]; ?></td>
                 <td><?php echo daysText($row["days_left"]); ?></td>
-                <td><?php echo statusBadge($row["days_left"]); ?></td>
+                <td><span class="badge <?php echo statusClass($row["days_left"]); ?>"><?php echo statusText($row["days_left"]); ?></span></td>
               </tr>
               <?php endwhile; ?>
             </tbody>
@@ -171,7 +178,7 @@ require "../includes/officer_top.php";
                 <td><?php echo htmlspecialchars($row["product"]); ?></td>
                 <td><?php echo htmlspecialchars($row["serial_no"]); ?></td>
                 <td><?php echo $row["purchase_date"]; ?></td>
-                <td><?php echo statusBadge($row["days_left"]); ?></td>
+                <td><span class="badge <?php echo statusClass($row["days_left"]); ?>"><?php echo statusText($row["days_left"]); ?></span></td>
               </tr>
               <?php endwhile; ?>
             </tbody>

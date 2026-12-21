@@ -24,7 +24,7 @@ $menu = array(
 
   <div class="header">
     <div class="brand">Warranty System</div>
-    <div class="user">Sales Officer</div>
+    <div class="user"><?php echo htmlspecialchars($_SESSION["full_name"] ?? "Sales Officer"); ?> (Sales Officer)</div>
   </div>
 
   <div class="wrapper">

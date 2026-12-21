@@ -63,3 +63,6 @@
   .header, .sidebar, .footer, .page-title, .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* green message (AJAX serial check) */
+.officer-ok { display: block; margin-top: 4px; font-size: 13px; color: #2e8b57; }

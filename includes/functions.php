@@ -7,14 +7,23 @@ function customerCode($id) {
 }
 
 // $days = days left until expiry (negative = already expired)
-function statusBadge($days) {
+// Two small functions give the css class and the text. The page writes the <span> itself.
+function statusClass($days) {
     if ($days < 0) {
-        return '<span class="badge badge-expired">Expired</span>';
+        return "badge-expired";
     } elseif ($days <= 30) {
-        return '<span class="badge badge-expiring">Expiring Soon</span>';
-    } else {
-        return '<span class="badge badge-active">Active</span>';
+        return "badge-expiring";
     }
+    return "badge-active";
+}
+
+function statusText($days) {
+    if ($days < 0) {
+        return "Expired";
+    } elseif ($days <= 30) {
+        return "Expiring Soon";
+    }
+    return "Active";
 }
 
 function daysText($days) {
