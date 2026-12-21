@@ -10,7 +10,11 @@ if (!isset($_SESSION['user_id'])) {
 
 // 2. Database connection
 // Assumes db.php provides a PDO connection named $pdo.
+$pdo = null;
 require_once '../includes/db.php';
+if (!$pdo instanceof PDO) {
+  throw new RuntimeException('Database connection is unavailable.');
+}
 
 $userId = (int) $_SESSION['user_id'];
 
