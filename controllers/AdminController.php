@@ -1,6 +1,5 @@
 <?php
-// AdminController.php - CONTROLLER. Owner: Member 1
-// Takes the request, asks AdminModel for data, then shows a view or redirects.
+// NEW: AdminController.php - the PHP part (checks, redirects) of the old pages/admin_*.php files.
 require_once __DIR__ . "/Controller.php";
 
 class AdminController extends Controller {
@@ -10,7 +9,7 @@ class AdminController extends Controller {
         $this->model = $model;
     }
 
-    // index.php?page=admin_dashboard
+    // NEW: was pages/admin_dashboard.php   (URL: index.php?page=admin_dashboard)
     public function dashboard() {
         // Database connection and admin authentication
         require_login("admin");
@@ -57,13 +56,14 @@ class AdminController extends Controller {
         $page_title = "Administrator Dashboard";
         $active_menu = "dashboard";
 
+        // NEW: the HTML part is in views/admin/dashboard.php
         $this->render("admin/dashboard", compact(
             "total_users", "total_roles", "active_warranties", "expiring_warranties", "open_claims",
             "bars", "technicians", "page_title", "active_menu"
         ));
     }
 
-    // index.php?page=admin_users
+    // NEW: was pages/admin_users.php   (URL: index.php?page=admin_users)
     public function users($errors = [], $old = []) {
         // User management
         require_login("admin");
@@ -101,10 +101,11 @@ class AdminController extends Controller {
         $page_title = "User & Role Management";
         $active_menu = "users";
 
+        // NEW: the HTML part is in views/admin/users.php
         $this->render("admin/users", compact("errors", "old", "role_names", "editing", "staff", "page_title", "active_menu"));
     }
 
-    // index.php?page=admin_users_process
+    // NEW: was pages/admin_users_process.php   (URL: index.php?page=admin_users_process)
     public function usersProcess() {
         // User management
         require_login("admin");
@@ -239,7 +240,7 @@ class AdminController extends Controller {
         $this->users($errors, $old);
     }
 
-    // index.php?page=admin_check_email
+    // NEW: was pages/admin_check_email.php   (URL: index.php?page=admin_check_email)
     public function checkEmail() {
         // Check email availability
         require_login("admin");
@@ -272,7 +273,7 @@ class AdminController extends Controller {
         }
     }
 
-    // index.php?page=admin_products
+    // NEW: was pages/admin_products.php   (URL: index.php?page=admin_products)
     public function products($errors = [], $old = []) {
         // Product management
         require_login("admin");
@@ -312,10 +313,11 @@ class AdminController extends Controller {
         $page_title = "Product Catalogue";
         $active_menu = "products";
 
+        // NEW: the HTML part is in views/admin/products.php
         $this->render("admin/products", compact("errors", "old", "categories", "editing", "products", "page_title", "active_menu"));
     }
 
-    // index.php?page=admin_products_process
+    // NEW: was pages/admin_products_process.php   (URL: index.php?page=admin_products_process)
     public function productsProcess() {
         // Product form processing
         require_login("admin");
@@ -446,7 +448,7 @@ class AdminController extends Controller {
         $this->products($errors, $old);
     }
 
-    // index.php?page=admin_claims_queue
+    // NEW: was pages/admin_claims_queue.php   (URL: index.php?page=admin_claims_queue)
     public function claimsQueue() {
         // Claims queue management
         require_login("admin");
@@ -479,13 +481,14 @@ class AdminController extends Controller {
         $page_title = "Claims Queue";
         $active_menu = "claims";
 
+        // NEW: the HTML part is in views/admin/claims_queue.php
         $this->render("admin/claims_queue", compact(
             "claims", "technicians", "pending", "unassigned", "in_service", "page_title",
             "active_menu"
         ));
     }
 
-    // index.php?page=admin_claims_process
+    // NEW: was pages/admin_claims_process.php   (URL: index.php?page=admin_claims_process)
     public function claimsProcess() {
         // Assign technician to a Pending claim
         require_login("admin");
@@ -542,7 +545,7 @@ class AdminController extends Controller {
         exit();
     }
 
-    // index.php?page=admin_reports
+    // NEW: was pages/admin_reports.php   (URL: index.php?page=admin_reports)
     public function reports() {
         // System reports
         require_login("admin");
@@ -586,13 +589,14 @@ class AdminController extends Controller {
         $page_title = "Reports";
         $active_menu = "reports";
 
+        // NEW: the HTML part is in views/admin/reports.php
         $this->render("admin/reports", compact(
             "warranties", "count", "claim_count", "total_claims", "technicians", "product_stats",
             "page_title", "active_menu"
         ));
     }
 
-    // index.php?page=admin_search_suggest
+    // NEW: was pages/admin_search_suggest.php   (URL: index.php?page=admin_search_suggest)
     public function searchSuggest() {
         // AJAX search suggestions
         require_login("admin");

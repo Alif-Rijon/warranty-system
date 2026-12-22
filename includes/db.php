@@ -1,5 +1,5 @@
 <?php
-// db.php - one database connection file for the whole group.
+// NEW: db.php - one database connection file for the whole group.
 // $conn = mysqli (admin, officer and customer pages)
 // $pdo  = PDO    (technician, profile and change password pages)
 require_once __DIR__ . "/config.php";

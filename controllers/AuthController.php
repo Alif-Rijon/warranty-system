@@ -1,6 +1,5 @@
 <?php
-// AuthController.php - CONTROLLER. Owner: Member 1 (login, logout), Member 3 (forgot password)
-// Takes the request, asks AuthModel for data, then shows a view or redirects.
+// NEW: AuthController.php - the PHP part (checks, redirects) of the old pages/login, login_process, logout and forgot_password files.
 require_once __DIR__ . "/Controller.php";
 
 class AuthController extends Controller {
@@ -10,7 +9,7 @@ class AuthController extends Controller {
         $this->model = $model;
     }
 
-    // index.php?page=login
+    // NEW: was pages/login.php   (URL: index.php?page=login)
     public function login($errors = [], $old = []) {
         $errors = $errors ?? [];
         $old = $old ?? [];
@@ -36,10 +35,11 @@ class AuthController extends Controller {
             $remember_checked = ($remembered_email !== "");
         }
 
+        // NEW: the HTML part is in views/auth/login.php
         $this->render("auth/login", compact("errors", "old", "remember_checked"));
     }
 
-    // index.php?page=login_process
+    // NEW: was pages/login_process.php   (URL: index.php?page=login_process)
     public function loginProcess() {
         if ($_SERVER["REQUEST_METHOD"] != "POST") {
             header("Location: index.php?page=login");
@@ -78,7 +78,7 @@ class AuthController extends Controller {
             session_regenerate_id(true);              
             $_SESSION["user_id"] = $user["user_id"];
             $_SESSION["name"] = $user["full_name"];
-            $_SESSION["full_name"] = $user["full_name"];   // officer and technician pages use this name
+            $_SESSION["full_name"] = $user["full_name"];   // NEW: officer and technician pages use this name
             $_SESSION["role"] = $user["role"];
 
             // "Remember me": keep the email in a cookie for 30 days, or delete the cookie
@@ -103,7 +103,7 @@ class AuthController extends Controller {
         $this->login($errors, $old);
     }
 
-    // index.php?page=logout
+    // NEW: was pages/logout.php   (URL: index.php?page=logout)
     public function logout() {
         $_SESSION = [];        
         session_destroy();     
@@ -111,7 +111,7 @@ class AuthController extends Controller {
         exit();
     }
 
-    // index.php?page=forgot_password
+    // NEW: was pages/forgot_password.php   (URL: index.php?page=forgot_password)
     public function forgotPassword() {
         $error = '';
         $message = '';
@@ -147,6 +147,7 @@ class AuthController extends Controller {
             }
         }
 
+        // NEW: the HTML part is in views/auth/forgot_password.php
         $this->render("auth/forgot_password", compact("error", "message", "email"));
     }
 }

@@ -73,7 +73,7 @@ function show_date(string $date) {
     return date("d M Y", strtotime($date));
 }
 
-// ---------- Functions of the officer pages (Member 2) ----------
+// ---------- NEW: functions of the officer pages (Member 2) ----------
 
 // Customer id 1 -> C-001
 function customerCode($id) {
