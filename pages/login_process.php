@@ -47,6 +47,7 @@ if (count($errors) == 0) {
     session_regenerate_id(true);              
     $_SESSION["user_id"] = $user["user_id"];
     $_SESSION["name"] = $user["full_name"];
+    $_SESSION["full_name"] = $user["full_name"];   // officer and technician pages use this name
     $_SESSION["role"] = $user["role"];
 
     // "Remember me": keep the email in a cookie for 30 days, or delete the cookie

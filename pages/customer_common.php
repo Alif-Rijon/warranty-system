@@ -127,6 +127,8 @@ function customer_page_start(string $title, ?string $active = null): void
         <?php endforeach; ?>
         <div class="menu-title">Other</div>
         <a href="public_check.php">Public Warranty Check</a>
+        <a href="profile.php">Profile</a>
+        <a href="change_password.php">Change Password</a>
       </aside>
       <main class="main">
   <?php endif;

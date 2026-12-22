@@ -16,7 +16,7 @@ $first_letter = strtoupper(mb_substr($_SESSION["name"], 0, 1));
 <body>
 
   <header class="header">
-    <div class="brand">Warranty<span class="nadmin-brand-accent">Desk</span></div>
+    <div class="brand">Warranty<span class="admin-brand-accent">Desk</span></div>
     <div class="user admin-user">
       <?php echo htmlspecialchars($_SESSION["name"]); ?>
       <span class="admin-avatar"><?php echo htmlspecialchars($first_letter); ?></span>

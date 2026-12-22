@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -262,7 +261,6 @@ if ($daysRemaining < 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Claim Details - WarrantyDesk</title>
-    <link rel="icon" href="../images/favicon.ico">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/status.css">

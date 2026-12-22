@@ -151,6 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 $_SESSION['full_name'] = $fullName;
+                $_SESSION['name'] = $fullName;
 
                 // Delete the photo that was just replaced.
                 $oldPhoto = (string) $user['profile_photo'];
@@ -221,6 +222,8 @@ if (
     <?php if ($user['role'] === 'technician'): ?>
         <a href="technician_dashboard.php">Dashboard</a>
         <a href="technician_jobs.php">Assigned Jobs</a>
+    <?php else: ?>
+        <a href="<?= profileEscape($user['role']) ?>_dashboard.php">Dashboard</a>
     <?php endif; ?>
 
     <a href="profile.php" class="active">Profile</a>

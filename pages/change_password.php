@@ -240,6 +240,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <a href="technician_jobs.php">
           Assigned Jobs
         </a>
+      <?php else: ?>
+        <a href="<?= escape($role) ?>_dashboard.php">
+          Dashboard
+        </a>
       <?php endif; ?>
 
       <a href="profile.php">

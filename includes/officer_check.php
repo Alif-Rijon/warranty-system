@@ -6,7 +6,7 @@
 session_start();
 
 if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "officer") {
-    header("Location: officer_login.php");   // not logged in as officer
+    header("Location: login.php");   // not logged in as officer
     exit;
 }
 ?>

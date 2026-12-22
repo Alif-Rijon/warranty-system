@@ -34,6 +34,9 @@ $menu = array(
       <?php foreach ($menu as $file => $label): ?>
         <a href="<?php echo $file; ?>"<?php if ($file === $active) { echo ' class="active"'; } ?>><?php echo $label; ?></a>
       <?php endforeach; ?>
+      <div class="menu-title">Account</div>
+      <a href="profile.php">Profile</a>
+      <a href="change_password.php">Change Password</a>
       <a href="officer_logout.php">Logout</a>
     </div>
 

@@ -33,6 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             session_regenerate_id(true);               // new session id at login
             $_SESSION["user_id"] = $user["user_id"];
             $_SESSION["full_name"] = $user["full_name"];
+            $_SESSION["name"] = $user["full_name"];
             $_SESSION["role"] = "officer";
 
             // Remember me: keep the email in a cookie for 30 days
@@ -98,7 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
  
           <div class="login-options">
             <label><input type="checkbox" id="rememberMe" name="remember"<?php if ($remember) { echo " checked"; } ?>> Remember me</label>
-            <a href="forgot_password.html">Forgot password?</a>
+            <a href="forgot_password.php">Forgot password?</a>
           </div>
  
           <button type="submit" class="btn login-btn">Login</button>
