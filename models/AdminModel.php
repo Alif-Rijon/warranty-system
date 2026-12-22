@@ -1,6 +1,5 @@
 <?php
-// AdminModel.php - MODEL. Owner: Member 1
-// Only database work (SQL). No HTML and no $_POST / $_GET here.
+// NEW: AdminModel.php - the SQL of the old pages/admin_*.php files. Only the SQL is here.
 
 class AdminModel {
     private $conn;
@@ -9,49 +8,49 @@ class AdminModel {
         $this->conn = $conn;
     }
 
-    // Total number of users
+    // NEW: called from AdminController -> dashboard()
     public function countUsers() {
         return $this->conn->query(
             "SELECT COUNT(*) AS total FROM users"
         )->fetch_assoc()["total"];
     }
 
-    // Number of different roles
+    // NEW: called from AdminController -> dashboard()
     public function countRoles() {
         return $this->conn->query(
             "SELECT COUNT(DISTINCT role) AS total FROM users"
         )->fetch_assoc()["total"];
     }
 
-    // Warranties with more than 30 days left
+    // NEW: called from AdminController -> dashboard()
     public function countActiveWarranties() {
         return $this->conn->query(
             "SELECT COUNT(*) AS total FROM warranties WHERE expiry_date > CURDATE() + INTERVAL 30 DAY"
         )->fetch_assoc()["total"];
     }
 
-    // Warranties that expire within 30 days
+    // NEW: called from AdminController -> dashboard()
     public function countExpiringWarranties() {
         return $this->conn->query(
             "SELECT COUNT(*) AS total FROM warranties WHERE expiry_date BETWEEN CURDATE() AND CURDATE() + INTERVAL 30 DAY"
         )->fetch_assoc()["total"];
     }
 
-    // Pending + In Service claims
+    // NEW: called from AdminController -> dashboard()
     public function countOpenClaims() {
         return $this->conn->query(
             "SELECT COUNT(*) AS total FROM claims WHERE status IN ('Pending', 'In Service')"
         )->fetch_assoc()["total"];
     }
 
-    // Number of claims for each status
+    // NEW: called from AdminController -> dashboard(), reports()
     public function claimsByStatus() {
         return $this->conn->query(
             "SELECT status, COUNT(*) AS total FROM claims GROUP BY status"
         );
     }
 
-    // Open and finished claims of each technician
+    // NEW: called from AdminController -> dashboard(), reports()
     public function technicianWorkload() {
         return $this->conn->query(
             "SELECT u.full_name,
@@ -65,7 +64,7 @@ class AdminModel {
         );
     }
 
-    // One staff account (for the edit form)
+    // NEW: called from AdminController -> users()
     public function findStaff($user_id) {
         $stmt = $this->conn->prepare("SELECT user_id, full_name, email, phone, role FROM users WHERE user_id = ? AND role IN ('officer', 'technician')");
         $stmt->bind_param("i", $user_id);
@@ -76,12 +75,12 @@ class AdminModel {
         return $row;
     }
 
-    // All officers and technicians
+    // NEW: called from AdminController -> users()
     public function allStaff() {
         return $this->conn->query("SELECT user_id, full_name, email, phone, role, account_status FROM users WHERE role IN ('officer', 'technician') ORDER BY user_id");
     }
 
-    // Activate / deactivate a staff account
+    // NEW: called from AdminController -> usersProcess()
     public function toggleStatus($user_id) {
         $stmt = $this->conn->prepare(
             "UPDATE users SET account_status = IF(account_status = 'active', 'deactivated', 'active')
@@ -92,7 +91,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // Save a new password hash
+    // NEW: called from AdminController -> usersProcess()
     public function resetPassword($hash, $user_id) {
         $stmt = $this->conn->prepare("UPDATE users SET password_hash = ? WHERE user_id = ? AND role IN ('officer', 'technician')");
         $stmt->bind_param("si", $hash, $user_id);
@@ -100,7 +99,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // Is another account using this email?
+    // NEW: called from AdminController -> usersProcess(), checkEmail()
     public function emailTaken($email, $check_id) {
         $stmt = $this->conn->prepare("SELECT user_id FROM users WHERE email = ? AND user_id <> ?");
         $stmt->bind_param("si", $email, $check_id);
@@ -111,7 +110,7 @@ class AdminModel {
         return $found;
     }
 
-    // Insert a new staff account
+    // NEW: called from AdminController -> usersProcess()
     public function createStaff($name, $email, $hash, $role, $phone) {
         $stmt = $this->conn->prepare("INSERT INTO users (full_name, email, password_hash, role, phone) VALUES (?, ?, ?, ?, ?)");
         $stmt->bind_param("sssss", $name, $email, $hash, $role, $phone);
@@ -119,7 +118,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // Update an account, keep the old password
+    // NEW: called from AdminController -> usersProcess()
     public function updateStaff($name, $email, $phone, $role, $user_id) {
         $stmt = $this->conn->prepare("UPDATE users SET full_name = ?, email = ?, phone = ?, role = ? WHERE user_id = ? AND role IN ('officer', 'technician')");
         $stmt->bind_param("ssssi", $name, $email, $phone, $role, $user_id);
@@ -127,7 +126,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // Update an account with a new password
+    // NEW: called from AdminController -> usersProcess()
     public function updateStaffWithPassword($name, $email, $phone, $role, $hash, $user_id) {
         $stmt = $this->conn->prepare("UPDATE users SET full_name = ?, email = ?, phone = ?, role = ?, password_hash = ? WHERE user_id = ? AND role IN ('officer', 'technician')");
         $stmt->bind_param("sssssi", $name, $email, $phone, $role, $hash, $user_id);
@@ -135,7 +134,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // One product (for the edit form)
+    // NEW: called from AdminController -> products()
     public function findProduct($product_id) {
         $stmt = $this->conn->prepare("SELECT * FROM products WHERE product_id = ?");
         $stmt->bind_param("i", $product_id);
@@ -146,7 +145,7 @@ class AdminModel {
         return $row;
     }
 
-    // All products and how many warranties use each one
+    // NEW: called from AdminController -> products()
     public function allProducts() {
         return $this->conn->query(
             "SELECT p.*, COUNT(w.warranty_id) AS used
@@ -157,7 +156,7 @@ class AdminModel {
         );
     }
 
-    // How many warranties use this product?
+    // NEW: called from AdminController -> productsProcess()
     public function countProductWarranties($product_id) {
         $stmt = $this->conn->prepare("SELECT COUNT(*) AS total FROM warranties WHERE product_id = ?");
         $stmt->bind_param("i", $product_id);
@@ -168,7 +167,7 @@ class AdminModel {
         return $used;
     }
 
-    // Delete a product
+    // NEW: called from AdminController -> productsProcess()
     public function deleteProduct($product_id) {
         $stmt = $this->conn->prepare("DELETE FROM products WHERE product_id = ?");
         $stmt->bind_param("i", $product_id);
@@ -176,7 +175,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // Is another product using this model?
+    // NEW: called from AdminController -> productsProcess()
     public function modelTaken($model, $check_id) {
         $stmt = $this->conn->prepare("SELECT product_id FROM products WHERE model = ? AND product_id <> ?");
         $stmt->bind_param("si", $model, $check_id);
@@ -188,7 +187,7 @@ class AdminModel {
         return $found;
     }
 
-    // Insert a new product
+    // NEW: called from AdminController -> productsProcess()
     public function createProduct($name, $brand, $model, $category, $price, $months) {
         $stmt = $this->conn->prepare("INSERT INTO products (name, brand, model, category, price, default_warranty_months) VALUES (?, ?, ?, ?, ?, ?)");
         $stmt->bind_param("ssssdi", $name, $brand, $model, $category, $price, $months);
@@ -196,7 +195,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // Update a product
+    // NEW: called from AdminController -> productsProcess()
     public function updateProduct($name, $brand, $model, $category, $price, $months, $product_id) {
         $stmt = $this->conn->prepare("UPDATE products SET name = ?, brand = ?, model = ?, category = ?, price = ?, default_warranty_months = ? WHERE product_id = ?");
         $stmt->bind_param("ssssdii", $name, $brand, $model, $category, $price, $months, $product_id);
@@ -204,7 +203,7 @@ class AdminModel {
         $stmt->close();
     }
 
-    // All claims with customer, product and technician names
+    // NEW: called from AdminController -> claimsQueue()
     public function allClaims() {
         return $this->conn->query(
             "SELECT c.claim_id, c.claim_date, c.problem_description, c.status, c.assigned_technician_id,
@@ -221,7 +220,7 @@ class AdminModel {
         )->fetch_all(MYSQLI_ASSOC);
     }
 
-    // Active technicians for the dropdown
+    // NEW: called from AdminController -> claimsQueue()
     public function activeTechnicians() {
         return $this->conn->query(
             "SELECT user_id, full_name FROM users
@@ -230,7 +229,7 @@ class AdminModel {
         )->fetch_all(MYSQLI_ASSOC);
     }
 
-    // One active technician, or null
+    // NEW: called from AdminController -> claimsProcess()
     public function findActiveTechnician($technician_id) {
         $stmt = $this->conn->prepare(
             "SELECT full_name FROM users
@@ -244,7 +243,7 @@ class AdminModel {
         return $tech;
     }
 
-    // Assign a technician to a Pending claim
+    // NEW: called from AdminController -> claimsProcess()
     public function assignTechnician($technician_id, $claim_id) {
         $stmt = $this->conn->prepare(
             "UPDATE claims
@@ -260,7 +259,7 @@ class AdminModel {
         return $changed;
     }
 
-    // All warranties with customer and product names
+    // NEW: called from AdminController -> reports()
     public function allWarranties() {
         return $this->conn->query(
             "SELECT w.serial_number, w.purchase_date, w.warranty_months, w.expiry_date,
@@ -272,7 +271,7 @@ class AdminModel {
         )->fetch_all(MYSQLI_ASSOC);
     }
 
-    // Warranties and claims of each product
+    // NEW: called from AdminController -> reports()
     public function productStatistics() {
         return $this->conn->query(
             "SELECT p.name,
@@ -289,7 +288,7 @@ class AdminModel {
         );
     }
 
-    // AJAX search suggestions (a list of texts)
+    // NEW: called from AdminController -> searchSuggest()
     public function searchSuggestions($type, $like) {
         // Allowed search queries
         $queries = [

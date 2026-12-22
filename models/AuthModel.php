@@ -1,6 +1,5 @@
 <?php
-// AuthModel.php - MODEL. Owner: Member 1 (login, logout), Member 3 (forgot password)
-// Only database work (SQL). No HTML and no $_POST / $_GET here.
+// NEW: AuthModel.php - the SQL of the old pages/login_process.php files. Only the SQL is here.
 
 class AuthModel {
     private $conn;
@@ -9,7 +8,7 @@ class AuthModel {
         $this->conn = $conn;
     }
 
-    // One account by email, or null
+    // NEW: called from AuthController -> loginProcess()
     public function findByEmail($email) {
         $stmt = $this->conn->prepare("SELECT user_id, full_name, password_hash, role, account_status FROM users WHERE email = ?");
         $stmt->bind_param("s", $email);

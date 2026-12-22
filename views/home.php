@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WarrantyDesk - Warranty and Service Management System</title>
+  <!-- index.php is in the root folder, so the paths have NO "../" -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/index.css">

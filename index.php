@@ -1,5 +1,5 @@
 <?php
-// index.php - FRONT CONTROLLER (router).
+// NEW: index.php - FRONT CONTROLLER (router).
 // Every request comes here first. It decides which controller method runs.
 // Example: index.php?page=admin_users -> AdminController -> users()
 require_once __DIR__ . "/includes/auth.php";
