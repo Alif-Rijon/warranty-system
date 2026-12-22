@@ -103,7 +103,7 @@ function checkSerial() {
   }
 
   let xhr = new XMLHttpRequest();
-  xhr.open("GET", "officer_serial_check.php?serial=" + encodeURIComponent(serial), true);
+  xhr.open("GET", "index.php?page=officer_serial_check&serial=" + encodeURIComponent(serial), true);
   xhr.onload = function () {
     if (xhr.status === 200) {
       let data = JSON.parse(xhr.responseText);
@@ -150,7 +150,7 @@ function searchCustomer() {
   }
 
   let xhr = new XMLHttpRequest();
-  xhr.open("GET", "officer_customer_search.php?q=" + encodeURIComponent(q), true);
+  xhr.open("GET", "index.php?page=officer_customer_search&q=" + encodeURIComponent(q), true);
   xhr.onload = function () {
     if (xhr.status === 200) {
       showCustomers(JSON.parse(xhr.responseText));

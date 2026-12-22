@@ -11,3 +11,8 @@
 @media (max-width: 800px) {
   .customer-public-wrap { padding: 22px 14px; }
 }
+
+/* Register form: JavaScript validation (js/customer_register.js) */
+.customer-error { display: block; margin-top: 4px; font-size: 13px; color: #c0392b; }
+.form-row .customer-error-border { border-color: #c0392b; }
+.form-row .customer-success-border { border-color: #2e8b57; }

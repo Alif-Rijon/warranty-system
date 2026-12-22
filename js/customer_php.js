@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (warranty.eligible) {
         const link = document.createElement('a');
         link.className = 'btn btn-small';
-        link.href = 'customer_submit_claim.php?warranty=' + encodeURIComponent(warranty.warranty_id);
+        link.href = 'index.php?page=customer_submit_claim&warranty=' + encodeURIComponent(warranty.warranty_id);
         link.textContent = 'Submit claim';
         actionCell.appendChild(link);
       } else {
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mySequence = ++sequence;
     const query = search.value.trim();
     try {
-      const response = await fetch('customer_warranty_search.php?q=' + encodeURIComponent(query), {
+      const response = await fetch('index.php?page=customer_warranty_search&q=' + encodeURIComponent(query), {
         method: 'GET',
         credentials: 'same-origin',
         headers: { 'Accept': 'application/json' },
