@@ -1,251 +1,276 @@
-function byId(id) { return document.getElementById(id); }
+// officer.js - JavaScript of the officer pages
+// 1) form validation   2) AJAX (XMLHttpRequest + JSON)
 
-function customerName(w) {
-  const c = findCustomer(w.customerId);
-  return c ? c.name : "-";
+// ---------- Small helper: make an element with a class and a text ----------
+// textContent writes plain text, so no HTML is needed and nothing can be injected
+function makeElement(tag, className, text) {
+  let element = document.createElement(tag);
+  if (className !== "") {
+    element.className = className;
+  }
+  if (text !== "") {
+    element.textContent = text;
+  }
+  return element;
 }
 
-function setupDashboard() {
-  const cards = document.querySelectorAll("[data-list]");
-  if (cards.length === 0) return;
+// ---------- Register Warranty page ----------
 
-  const all = getAllWarranties();
-  const count = { active: 0, expiring: 0, expired: 0 };
-  all.forEach(function (w) { count[getStatus(w)]++; });
-
-  byId("count_all").textContent = CUSTOMERS.length;
-  byId("count_active").textContent = count.active;
-  byId("count_expiring").textContent = count.expiring;
-  byId("count_expired").textContent = count.expired;
-
-  let html = "";
-  getRecent().forEach(function (w) {
-    html += "<tr><td>" + customerName(w) + "</td><td>" + w.product + "</td><td>" + w.serial +
-            "</td><td>" + w.purchase + "</td><td>" + badge(w) + "</td></tr>";
-  });
-  byId("recent_body").innerHTML = html;
-
-  if (location.search.indexOf("saved=1") !== -1) byId("saved_note").hidden = false;
-
-  cards.forEach(function (card) {
-    card.addEventListener("click", function () {
-      showList(card.getAttribute("data-list"), all);
-      cards.forEach(function (c) { c.classList.remove("officer-stat-selected"); });
-      card.classList.add("officer-stat-selected");
-    });
-  });
-
-  byId("list_close").addEventListener("click", function () {
-    byId("list_box").hidden = true;
-    cards.forEach(function (c) { c.classList.remove("officer-stat-selected"); });
-  });
+// When a product is chosen, fill the warranty months
+function fillMonths() {
+  let select = document.getElementById("product");
+  let option = select.options[select.selectedIndex];
+  if (select.value !== "") {
+    document.getElementById("months").value = option.getAttribute("data-months");
+  }
 }
 
-function showList(type, all) {
-  const titles = {
-    all: "All Customers",
-    active: "Active Warranty",
-    expiring: "Expiring Soon (next 30 days)",
-    expired: "Expired Warranty"
-  };
-  let head = "";
-  let body = "";
-  let total = 0;
+// JS validation: runs when the form is submitted. Returns false = do not send the form.
+function validateWarrantyForm() {
+  let valid = true;
 
-  if (type === "all") {
-    head = "<th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Warranties</th>";
-    CUSTOMERS.forEach(function (c) {
-      const n = all.filter(function (w) { return w.customerId === c.id; }).length;
-      body += "<tr><td>" + c.id + "</td><td>" + c.name + "</td><td>" + c.phone + "</td><td>" + c.email +
-              "</td><td>" + c.address + "</td><td>" + n + "</td></tr>";
-      total++;
-    });
-  } else {
-    head = "<th>ID</th><th>Customer</th><th>Phone</th><th>Product</th><th>Serial Number</th><th>Expiry Date</th><th>Days</th><th>Status</th>";
-    all.filter(function (w) { return getStatus(w) === type; })
-       .sort(function (a, b) { return getDays(a) - getDays(b); })
-       .forEach(function (w) {
-         const c = findCustomer(w.customerId);
-         body += "<tr><td>" + c.id + "</td><td>" + c.name + "</td><td>" + c.phone + "</td><td>" + w.product +
-                 "</td><td>" + w.serial + "</td><td>" + w.expiry + "</td><td>" + daysText(w) +
-                 "</td><td>" + badge(w) + "</td></tr>";
-         total++;
-       });
+  let customer = document.getElementById("customer").value;
+  let product = document.getElementById("product").value;
+  let serial = document.getElementById("serial_no").value.trim();
+  let invoice = document.getElementById("invoice_no").value.trim();
+  let date = document.getElementById("purchase_date").value;
+  let months = document.getElementById("months").value.trim();
+
+  // clear old messages
+  let ids = ["customer", "product", "serial_no", "invoice_no", "purchase_date", "months"];
+  for (let i = 0; i < ids.length; i++) {
+    document.getElementById(ids[i] + "Error").textContent = "";
   }
 
-  byId("list_title").textContent = titles[type] + " (" + total + ")";
-  byId("list_head").innerHTML = "<tr>" + head + "</tr>";
-  byId("list_body").innerHTML = body;
-  byId("list_box").hidden = false;
-  byId("list_box").scrollIntoView({ behavior: "smooth" });
+  if (customer === "") {
+    document.getElementById("customerError").textContent = "Please select a customer.";
+    valid = false;
+  }
+
+  if (product === "") {
+    document.getElementById("productError").textContent = "Please select a product.";
+    valid = false;
+  }
+
+  if (serial === "") {
+    document.getElementById("serial_noError").textContent = "Serial number is required.";
+    valid = false;
+  } else if (!/^[A-Za-z0-9-]+$/.test(serial)) {
+    document.getElementById("serial_noError").textContent = "Use only letters, numbers and dash.";
+    valid = false;
+  }
+
+  if (invoice === "") {
+    document.getElementById("invoice_noError").textContent = "Invoice number is required.";
+    valid = false;
+  }
+
+  if (date === "") {
+    document.getElementById("purchase_dateError").textContent = "Purchase date is required.";
+    valid = false;
+  } else if (date > todayText()) {
+    document.getElementById("purchase_dateError").textContent = "Purchase date cannot be in the future.";
+    valid = false;
+  }
+
+  if (months === "") {
+    document.getElementById("monthsError").textContent = "Warranty months is required.";
+    valid = false;
+  } else if (!/^[0-9]+$/.test(months) || Number(months) < 1 || Number(months) > 120) {
+    document.getElementById("monthsError").textContent = "Enter a whole number from 1 to 120.";
+    valid = false;
+  }
+
+  return valid;
 }
 
-function setupCustomerSearch() {
-  const input = byId("customer_search");
-  if (!input) return;
+// today as text: 2026-12-20 (same shape as the date input value)
+function todayText() {
+  let now = new Date();
+  let month = String(now.getMonth() + 1).padStart(2, "0");
+  let day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
 
-  function search() {
-    const q = input.value.trim().toLowerCase();
-    const out = byId("customer_result");
-    if (q === "") { out.innerHTML = '<div class="box"><p>Type a name, phone, email or ID first.</p></div>'; return; }
+// AJAX 1: is this serial number already registered? (runs when the user leaves the box)
+function checkSerial() {
+  let serial = document.getElementById("serial_no").value.trim();
+  let msg = document.getElementById("serialCheck");
 
-    const found = CUSTOMERS.filter(function (c) {
-      return (c.id + " " + c.name + " " + c.phone + " " + c.email).toLowerCase().indexOf(q) !== -1;
-    });
-    if (found.length === 0) { out.innerHTML = '<div class="box"><p>No customer found.</p></div>'; return; }
+  if (serial === "") {
+    msg.textContent = "";
+    return;
+  }
 
-    const all = getAllWarranties();
-    let html = "";
-    found.slice(0, 5).forEach(function (c) {
-      const list = all.filter(function (w) { return w.customerId === c.id; });
-      html += '<div class="box"><h2>Customer Details: ' + c.name + "</h2>" +
-        '<dl class="officer-detail">' +
-        "<dt>Customer ID</dt><dd>" + c.id + "</dd>" +
-        "<dt>Name</dt><dd>" + c.name + "</dd>" +
-        "<dt>Phone</dt><dd>" + c.phone + "</dd>" +
-        "<dt>Email</dt><dd>" + c.email + "</dd>" +
-        "<dt>Address</dt><dd>" + c.address + "</dd>" +
-        "<dt>Warranties</dt><dd>" + list.length + "</dd></dl>";
-      if (list.length > 0) {
-        html += '<div class="table-wrap officer-gap"><table><thead><tr><th>Serial Number</th><th>Product</th>' +
-                "<th>Purchase Date</th><th>Expiry Date</th><th>Status</th></tr></thead><tbody>";
-        list.forEach(function (w) {
-          html += "<tr><td>" + w.serial + "</td><td>" + w.product + "</td><td>" + w.purchase +
-                  "</td><td>" + w.expiry + "</td><td>" + badge(w) + "</td></tr>";
-        });
-        html += "</tbody></table></div>";
+  let xhr = new XMLHttpRequest();
+  xhr.open("GET", "index.php?page=officer_serial_check&serial=" + encodeURIComponent(serial), true);
+  xhr.onload = function () {
+    if (xhr.status === 200) {
+      let data = JSON.parse(xhr.responseText);
+      if (data.exists) {
+        msg.textContent = "This serial number is already registered.";
+        msg.className = "officer-error";
+      } else {
+        msg.textContent = "Serial number is available.";
+        msg.className = "officer-ok";
       }
-      html += "</div>";
-    });
-    if (found.length > 5) html += '<p class="form-note">Showing 5 of ' + found.length + " customers. Type more of the name.</p>";
-    out.innerHTML = html;
-  }
-
-  byId("customer_btn").addEventListener("click", search);
-  input.addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
-}
-
-function setupRegister() {
-  const form = byId("warranty_form");
-  if (!form) return;
-
-  let options = '<option value="">-- Select customer --</option>';
-  CUSTOMERS.forEach(function (c) { options += "<option value=\"" + c.id + "\">" + c.id + " | " + c.name + "</option>"; });
-  byId("customer").innerHTML = options;
-
-  const product = byId("product");
-  const purchase = byId("purchase_date");
-  const months = byId("months");
-  const expiry = byId("expiry_date");
-  const preview = byId("preview");
-
-  function update() {
-    if (purchase.value && months.value) {
-      const d = addMonths(new Date(purchase.value), Number(months.value));
-      expiry.value = fmt(d);
-      const w = { expiry: expiry.value };
-      preview.innerHTML = "Expires on <b>" + expiry.value + "</b> &nbsp; " + badge(w);
     } else {
-      expiry.value = "";
-      preview.textContent = "Expiry date and status will appear here.";
+      msg.textContent = "Could not check the serial number (error " + xhr.status + ").";
+      msg.className = "officer-error";
     }
+  };
+  xhr.onerror = function () {
+    msg.textContent = "Could not check the serial number.";
+    msg.className = "officer-error";
+  };
+  xhr.send();
+}
+
+// ---------- Certificate page ----------
+
+// JS validation of the serial search box
+function validateSerialSearch() {
+  let serial = document.getElementById("serial").value.trim();
+  if (serial === "") {
+    document.getElementById("serialError").textContent = "Type a serial number first.";
+    return false;
+  }
+  return true;
+}
+
+// ---------- Customers page ----------
+
+// AJAX 2: search customers without reloading the page
+function searchCustomer() {
+  let q = document.getElementById("q").value.trim();
+
+  if (q === "") {
+    showMessage("Type a name, phone, email or ID first.", "officer-error");
+    return;
   }
 
-  product.addEventListener("change", function () {
-    if (product.value) months.value = PRODUCTS[product.value].months;
-    update();
-  });
-  purchase.addEventListener("change", update);
-  months.addEventListener("input", update);
-
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    const serial = byId("serial_no").value.trim().toUpperCase();
-    if (getAllWarranties().some(function (w) { return w.serial === serial; })) {
-      alert("This serial number is already registered.");
-      return;
+  let xhr = new XMLHttpRequest();
+  xhr.open("GET", "index.php?page=officer_customer_search&q=" + encodeURIComponent(q), true);
+  xhr.onload = function () {
+    if (xhr.status === 200) {
+      showCustomers(JSON.parse(xhr.responseText));
+    } else {
+      showMessage("Error " + xhr.status, "officer-error");
     }
-    saveWarranty({
-      serial: serial,
-      product: product.value,
-      customerId: byId("customer").value,
-      invoice: byId("invoice_no").value.trim(),
-      purchase: purchase.value,
-      months: Number(months.value),
-      expiry: expiry.value
-    });
-    location.href = "officer_dashboard.html?saved=1";
-  });
+  };
+  xhr.onerror = function () {
+    showMessage("Request failed.", "officer-error");
+  };
+  xhr.send();
 }
 
-function setupCertificate() {
-  const input = byId("cert_input");
-  if (!input) return;
+// Show one message inside a box under the search form
+function showMessage(text, className) {
+  let result = document.getElementById("searchResult");
+  result.textContent = "";
 
-  function search() {
-    const serial = input.value.trim().toUpperCase();
-    const w = getAllWarranties().find(function (x) { return x.serial === serial; });
-    byId("certificate").hidden = true;
+  let box = makeElement("div", "box officer-gap-top", "");
+  box.appendChild(makeElement("p", className, text));
+  result.appendChild(box);
+}
 
-    if (serial === "") { byId("cert_msg").textContent = "Type a serial number first."; return; }
-    if (!w) { byId("cert_msg").textContent = "Warranty Not Found!"; return; }
+// Build the details boxes from the JSON array
+function showCustomers(customers) {
+  let result = document.getElementById("searchResult");
+  result.textContent = "";
 
-    const c = findCustomer(w.customerId);
-    byId("cert_msg").textContent = "";
-    byId("c_serial").textContent = w.serial;
-    byId("c_product").textContent = w.product;
-    byId("c_invoice").textContent = w.invoice;
-    byId("c_customer").textContent = c.name + " (" + c.id + ")";
-    byId("c_phone").textContent = c.phone;
-    byId("c_purchase").textContent = w.purchase;
-    byId("c_period").textContent = w.months + " months";
-    byId("c_expiry").textContent = w.expiry;
-    byId("c_status").innerHTML = badge(w) + " " + daysText(w);
-    byId("certificate").hidden = false;
+  if (customers.length === 0) {
+    showMessage("No customer found.", "");
+    return;
   }
 
-  byId("cert_btn").addEventListener("click", search);
-  input.addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
-  byId("print_btn").addEventListener("click", function () { window.print(); });
-}
+  for (let i = 0; i < customers.length; i++) {
+    let c = customers[i];
 
-function setupSalesReport() {
-  const productBody = byId("product_body");
-  if (!productBody) return;
+    let box = makeElement("div", "box officer-gap-top", "");
+    box.appendChild(makeElement("h2", "", "Customer Details: " + c.name));
 
-  const all = getAllWarranties();
-  const names = Object.keys(PRODUCTS);
+    // the details list (label + value pairs)
+    let list = makeElement("dl", "officer-detail", "");
+    let labels = ["Customer ID", "Name", "Phone", "Email", "Address", "Warranties"];
+    let values = [c.code, c.name, c.phone, c.email, c.address, c.warranties.length];
+    for (let k = 0; k < labels.length; k++) {
+      list.appendChild(makeElement("dt", "", labels[k]));
+      list.appendChild(makeElement("dd", "", String(values[k])));
+    }
+    box.appendChild(list);
 
-  let html = "";
-  const sum = { total: 0, active: 0, expiring: 0, expired: 0 };
-  names.forEach(function (name) {
-    const list = all.filter(function (w) { return w.product === name; });
-    const n = { active: 0, expiring: 0, expired: 0 };
-    list.forEach(function (w) { n[getStatus(w)]++; });
-    html += "<tr><td>" + name + "</td><td>" + list.length + "</td><td>" + n.active + "</td><td>" +
-            n.expiring + "</td><td>" + n.expired + "</td></tr>";
-    sum.total += list.length; sum.active += n.active; sum.expiring += n.expiring; sum.expired += n.expired;
-  });
-  html += "<tr><td><b>Total</b></td><td><b>" + sum.total + "</b></td><td><b>" + sum.active + "</b></td><td><b>" +
-          sum.expiring + "</b></td><td><b>" + sum.expired + "</b></td></tr>";
-  productBody.innerHTML = html;
+    // the warranties table
+    if (c.warranties.length > 0) {
+      let wrap = makeElement("div", "table-wrap officer-gap", "");
+      let table = document.createElement("table");
 
-  html = "";
-  for (let i = 0; i < 6; i++) {
-    const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - i, 1);
-    const key = d.getFullYear() + "-" + pad(d.getMonth() + 1);
-    const inMonth = all.filter(function (w) { return w.purchase.slice(0, 7) === key; });
-    html += "<tr><td>" + key + "</td>";
-    names.forEach(function (name) {
-      html += "<td>" + inMonth.filter(function (w) { return w.product === name; }).length + "</td>";
-    });
-    html += "<td><b>" + inMonth.length + "</b></td></tr>";
+      let headRow = document.createElement("tr");
+      let heads = ["Serial Number", "Product", "Purchase Date", "Expiry Date", "Status"];
+      for (let k = 0; k < heads.length; k++) {
+        headRow.appendChild(makeElement("th", "", heads[k]));
+      }
+      let thead = document.createElement("thead");
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      let tbody = document.createElement("tbody");
+      for (let j = 0; j < c.warranties.length; j++) {
+        let w = c.warranties[j];
+        let row = document.createElement("tr");
+        row.appendChild(makeElement("td", "", w.serial));
+        row.appendChild(makeElement("td", "", w.product));
+        row.appendChild(makeElement("td", "", w.purchase_date));
+        row.appendChild(makeElement("td", "", w.expiry_date));
+
+        // status cell: same rule as the PHP statusBadge()
+        let cell = document.createElement("td");
+        if (w.days_left < 0) {
+          cell.appendChild(makeElement("span", "badge badge-expired", "Expired"));
+        } else if (w.days_left <= 30) {
+          cell.appendChild(makeElement("span", "badge badge-expiring", "Expiring Soon"));
+        } else {
+          cell.appendChild(makeElement("span", "badge badge-active", "Active"));
+        }
+        row.appendChild(cell);
+
+        tbody.appendChild(row);
+      }
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      box.appendChild(wrap);
+    }
+
+    result.appendChild(box);
   }
-  byId("month_body").innerHTML = html;
 }
 
-setupDashboard();
-setupCustomerSearch();
-setupRegister();
-setupCertificate();
-setupSalesReport();
+// ---------- Officer login page ----------
+
+// JS validation of the login form. Returns false = do not send the form.
+function validateLoginForm() {
+  let valid = true;
+  let email = document.getElementById("loginEmail").value.trim();
+  let password = document.getElementById("loginPassword").value;
+
+  document.getElementById("loginEmailError").textContent = "";
+  document.getElementById("loginPasswordError").textContent = "";
+
+  if (email === "") {
+    document.getElementById("loginEmailError").textContent = "Email is required.";
+    valid = false;
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    document.getElementById("loginEmailError").textContent = "Enter a valid email address.";
+    valid = false;
+  }
+
+  if (password === "") {
+    document.getElementById("loginPasswordError").textContent = "Password is required.";
+    valid = false;
+  } else if (password.length < 6) {
+    document.getElementById("loginPasswordError").textContent = "Password must be at least 6 characters.";
+    valid = false;
+  }
+
+  return valid;
+}

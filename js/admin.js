@@ -309,7 +309,7 @@ function checkEmail() {
     return;
   }
 
-  let url = "admin_check_email.php?email=" + encodeURIComponent(email) +
+  let url = "index.php?page=admin_check_email&email=" + encodeURIComponent(email) +
             "&user_id=" + encodeURIComponent(userId);
 
   fetch(url)
@@ -369,7 +369,7 @@ function loadSuggestions(searchBox, list) {
     return;
   }
 
-  let url = "admin_search_suggest.php?type=" + searchBox.getAttribute("data-suggest") +
+  let url = "index.php?page=admin_search_suggest&type=" + searchBox.getAttribute("data-suggest") +
             "&q=" + encodeURIComponent(text);
 
   fetch(url)

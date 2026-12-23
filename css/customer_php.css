@@ -1,0 +1,18 @@
+/* Member 4 final-term additions. Loaded AFTER existing customer.css. */
+.customer-badge-service { background: #2a5298; }
+.customer-badge-delivered { background: #6b7280; }
+.customer-stats > .box + .box { margin-top: 0; }
+.customer-detail { scroll-margin-top: 16px; }
+.customer-detail strong { color: var(--text); }
+.customer-alert { overflow-wrap: anywhere; }
+.customer-public-card form { margin-top: 16px; }
+.customer-table-actions a { white-space: nowrap; }
+#warrantyRows tr[hidden] { display: none; }
+@media (max-width: 800px) {
+  .customer-public-wrap { padding: 22px 14px; }
+}
+
+/* Register form: JavaScript validation (js/customer_register.js) */
+.customer-error { display: block; margin-top: 4px; font-size: 13px; color: #c0392b; }
+.form-row .customer-error-border { border-color: #c0392b; }
+.form-row .customer-success-border { border-color: #2e8b57; }
